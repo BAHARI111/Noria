@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f6f3">
+<title>Noria · Espace de pilotage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="noria-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" media="print">
+<link rel="stylesheet" href="./noria-crm.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-brand" viewBox="0 0 24 24"><path d="M5 17V7l7 6 7-6v10M5 17l7-6 7 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-sales" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 4 2 5-6m-4 0h4v4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-15a3 3 0 0 1 0 6m1 3a4 4 0 0 1 3 4v2"/></symbol>
+  <symbol id="i-stock" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9m-4-15.75 8 4.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2zm6 12 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 6.2a10 10 0 0 1 2-.2c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.5M6 8.2C3.8 10 2.5 12 2.5 12s3.5 6 9.5 6c1.3 0 2.5-.3 3.5-.7"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M11 5H5v14h6m-1-7h10m-4-4 4 4-4 4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 9h6M9 13h6"/></symbol>
+  <defs><linearGradient id="g-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfff6b"/><stop offset="1" stop-color="#84cc16"/></linearGradient><linearGradient id="g-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient></defs>
+</svg>
+<main class="auth-screen" id="auth-screen">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="brand auth-brand"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-brand"/></svg></span>Noria</div>
+      <h1 id="auth-title" tabindex="-1">Se connecter</h1>
+      <p class="auth-intro" id="auth-intro">Accédez à votre tableau de bord.</p>
+      <div class="auth-modes" role="group" aria-label="Mode d’accès"><button type="button" data-auth-mode="signin" aria-pressed="true">Connexion</button><button type="button" data-auth-mode="signup" aria-pressed="false">Créer un compte</button></div>
+      <form id="auth-form" novalidate>
+        <fieldset class="auth-fields" disabled>
+        <div class="auth-field">
+          <label for="auth-name">Nom complet <small id="auth-name-optional">facultatif</small></label>
+          <div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><input id="auth-name" name="displayName" autocomplete="name" maxlength="90" placeholder="Votre prénom et nom" aria-describedby="auth-name-error"></div>
+          <p class="auth-error" id="auth-name-error"></p>
+        </div>
+        <div class="auth-field">
+          <label for="auth-email">Adresse e-mail</label>
+          <div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><input id="auth-email" name="email" type="email" autocomplete="username" maxlength="254" placeholder="vous@exemple.com" required aria-describedby="auth-email-error"></div>
+          <p class="auth-error" id="auth-email-error"></p>
+        </div>
+        <div class="auth-field">
+          <label for="auth-password">Mot de passe</label>
+          <div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="8 caractères minimum" required aria-describedby="auth-password-error"><button type="button" class="reveal" aria-label="Afficher le mot de passe" aria-pressed="false" aria-controls="auth-password"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+          <p class="auth-error" id="auth-password-error"></p>
+        </div>
+        <div class="auth-field" id="auth-confirm-field" hidden>
+          <label for="auth-confirm">Confirmer le mot de passe</label>
+          <div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><input id="auth-confirm" name="confirmation" type="password" autocomplete="new-password" maxlength="128" placeholder="Répétez votre mot de passe" disabled aria-describedby="auth-confirm-error"><button type="button" class="reveal" aria-label="Afficher la confirmation du mot de passe" aria-pressed="false" aria-controls="auth-confirm"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+          <p class="auth-error" id="auth-confirm-error"></p>
+        </div>
+        <button class="auth-primary" type="submit"><span>Se connecter</span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        </fieldset>
+      </form>
+      <div class="auth-divider">Continuer avec</div>
+      <div class="providers">
+        <button type="button" class="provider" data-provider="Google" aria-label="Simuler la connexion avec Google"><svg class="provider-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M23 12.3c0-.8-.1-1.5-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-4.9 3.4-8.5Z"/><path fill="#34a853" d="M12 23.5c3.1 0 5.8-1 7.7-2.7l-3.7-2.9c-1 .7-2.4 1.1-4 1.1-3 0-5.6-2-6.5-4.7H1.7v3C3.6 21 7.5 23.5 12 23.5Z"/><path fill="#fbbc05" d="M5.5 14.3a7 7 0 0 1 0-4.6v-3H1.7a11.5 11.5 0 0 0 0 10.6l3.8-3Z"/><path fill="#ea4335" d="M12 5c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11 11 0 0 0 12 .5C7.5.5 3.6 3 1.7 6.7l3.8 3A6.9 6.9 0 0 1 12 5Z"/></svg>Google</button>
+        <button type="button" class="provider" data-provider="Facebook" aria-label="Simuler la connexion avec Facebook"><svg class="provider-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1768dc"/><path fill="#fff" d="M13.8 23v-9.5h3.1l.5-3.6h-3.6V7.6c0-1 .3-1.8 1.8-1.8h1.9V2.6a25 25 0 0 0-2.8-.2c-2.8 0-4.7 1.7-4.7 4.8v2.7H7v3.6h3V23Z"/></svg>Facebook</button>
+        <button type="button" class="provider" data-provider="X" aria-label="Simuler la connexion avec X"><svg class="provider-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0a0a0b" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.5 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.9L18.9 2Zm-1.1 18h1.7L7.2 3.9H5.4L17.8 20Z"/></svg>X</button>
+      </div>
+      <p class="auth-note">Démo locale · Utilisez des informations fictives.</p>
+      <p class="auth-note" id="auth-status" role="status"></p>
+    </section>
+</main>
+<dialog class="auth-dialog" id="social-dialog" aria-labelledby="social-title">
+  <div class="card-head"><h2 id="social-title">Connexion de démonstration</h2><button type="button" class="icon-btn" id="social-close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p class="auth-intro" id="social-intro"></p>
+  <form id="social-form" novalidate>
+    <fieldset class="auth-fields" disabled>
+    <div class="auth-field"><label for="social-name">Nom complet</label><div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><input id="social-name" name="displayName" placeholder="Votre prénom et nom" autocomplete="name" maxlength="90" required aria-describedby="social-name-error"></div><p class="auth-error" id="social-name-error"></p></div>
+    <div class="auth-field"><label for="social-email">Adresse e-mail</label><div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><input id="social-email" name="email" type="email" placeholder="vous@exemple.com" autocomplete="email" maxlength="254" required aria-describedby="social-email-error"></div><p class="auth-error" id="social-email-error"></p></div>
+    <button class="auth-primary" type="submit"><span>Entrer dans la démo</span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </fieldset>
+    <p class="auth-note" id="social-status" role="status"></p>
+  </form>
+</dialog>
+<aside id="sidebar" class="sidebar" hidden>
+  <a class="brand" href="#overview" aria-label="Noria, vue d’ensemble"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-brand"/></svg></span><span class="side-text">Noria</span></a>
+  <nav aria-label="Pilotage">
+    <p class="side-heading">Pilotage</p>
+    <a class="nav-item" href="#overview" data-view="overview" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span class="side-text">Vue d’ensemble</span></a>
+    <a class="nav-item" href="#sales" data-view="sales"><svg class="ico" aria-hidden="true"><use href="#i-sales"/></svg><span class="side-text">Ventes</span></a>
+    <a class="nav-item" href="#clients" data-view="clients"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span class="side-text">Clients</span></a>
+    <a class="nav-item" href="#invoices" data-view="invoices"><svg class="ico" aria-hidden="true"><use href="#i-invoice"/></svg><span class="side-text">Factures</span></a>
+    <a class="nav-item" href="#stock" data-view="stock"><svg class="ico" aria-hidden="true"><use href="#i-stock"/></svg><span class="side-text">Stocks</span></a>
+    <a class="nav-item" href="#calendar"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span class="side-text">Calendrier</span></a>
+  </nav>
+  <div class="workspace"><span class="avatar" aria-hidden="true">AS</span><div class="side-text"><strong>Atelier Sillage</strong><small>Espace de démonstration</small></div></div>
+</aside>
+<div class="shell" id="workspace-shell" hidden>
+  <div class="grid-back" aria-hidden="true"></div>
+  <header class="topbar">
+    <button class="menu-btn" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="breadcrumb"><span>Espace commercial</span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg><strong id="breadcrumb">Vue d’ensemble</strong></div>
+    <div class="top-actions">
+      <button class="icon-btn motion" type="button" aria-label="Réduire les animations" title="Réduire les animations" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></button>
+      <details class="profile" id="profile">
+        <summary aria-label="Mon profil"><span class="avatar" id="profile-avatar" aria-hidden="true"></span><span class="profile-name" id="profile-name"></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <div class="profile-panel"><strong id="profile-full-name"></strong><small id="profile-email"></small><small id="profile-provider"></small><button type="button" id="sign-out"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Se déconnecter</button></div>
+      </details>
+    </div>
+  </header>
+  <main>
+    <div id="page-overview">
+    <section class="hero intro focus-target" id="dashboard" aria-labelledby="hero-title">
+      <div class="art" aria-hidden="true"><div class="art-stage"><div class="sculpture">
+        <i class="glass-ring"></i>
+        <i class="glass-ring"></i>
+        <i class="glass-ring"></i>
+        <i class="glass-ring"></i>
+        <i class="glass-ring"></i>
+        <i class="glass-ring"></i>
+        <i class="glass-ring"></i>
+      </div></div><i class="art-spark"></i><i class="art-spark"></i></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span id="hero-label">Pilotage</span></div>
+        <h1 id="hero-title">Bonjour, Mohammed.</h1>
+        <p id="hero-description">Suivez vos ventes, vos nouveaux clients et vos stocks.</p>
+        <span class="hero-period"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span id="date-range"></span></span>
+      </div>
+    </section>
+    <div class="section-head"><h2>Indicateurs clés</h2><label class="period-control"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><select class="select" id="period" aria-label="Période d’analyse"><option value="week">7 derniers jours</option><option value="month" selected>Ce mois</option><option value="quarter">3 derniers mois</option></select></label></div>
+    <div id="metrics" class="metrics intro"></div>
+    <div class="row intro overview-charts">
+      <section class="card chart-card" aria-labelledby="chart-title">
+        <div class="card-head"><div><h2 id="chart-title"></h2><p id="chart-description"></p></div><div class="segmented" id="series" aria-label="Série du graphique"></div></div>
+        <div class="chart-wrap"><svg id="chart" class="chart" role="group" aria-label="Graphique interactif"></svg><div class="chart-tip" id="chart-tip" role="tooltip" hidden></div></div>
+        <div class="legend" id="chart-legend"></div>
+      </section>
+      <section class="card gauge-card" aria-labelledby="gauge-title">
+        <div class="card-head"><div><h2 id="gauge-title"></h2><p id="gauge-description"></p></div><span class="glyph"><svg class="ico" aria-hidden="true"><use href="#i-goal"/></svg></span></div>
+        <div class="gauge-wrap" id="gauge" role="img">
+          <svg class="gauge-svg" viewBox="0 0 300 156" aria-hidden="true">
+            <defs><linearGradient id="gauge-color"><stop offset="0" stop-color="#0a0a0b"/><stop offset=".56" stop-color="#65a30d"/><stop offset="1" stop-color="#c6f432"/></linearGradient></defs>
+            <path d="M27 137a123 120 0 0 1 246 0" fill="none" stroke="#ececE7" stroke-width="19" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M27 137a123 120 0 0 1 246 0" pathLength="100" fill="none" stroke="url(#gauge-color)" stroke-width="19" stroke-linecap="round" stroke-dasharray="0 100"/>
+            <circle id="gauge-marker" cx="27" cy="137" r="5" fill="#fff" stroke="#0a0a0b55" stroke-width="1"/>
+          </svg>
+          <div class="gauge-center"><div class="gauge-value num" id="gauge-value">—</div><small>des opportunités clôturées</small></div>
+          <div class="gauge-scale"><span>0 %</span><span>50 %</span><span>100 %</span></div>
+        </div>
+        <div class="gauge-foot"><span id="gauge-detail"></span><span class="gauge-status" id="gauge-status"></span></div>
+      </section>
+    </div>
+    <div class="row crm-summary" aria-label="Détail des espaces">
+      <section class="client-list card" aria-labelledby="overview-sales-title">
+        <div class="card-head"><h2 id="overview-sales-title">Ventes</h2><a class="crm-summary-link" href="#sales">Ouvrir Ventes →</a></div>
+        <div id="overview-sales-summary"></div>
+      </section>
+      <section class="client-list card" aria-labelledby="overview-clients-title">
+        <div class="card-head"><h2 id="overview-clients-title">Clients</h2><a class="crm-summary-link" href="#clients">Ouvrir Clients →</a></div>
+        <div id="overview-clients-summary"></div>
+      </section>
+    </div>
+    <div class="row lower intro">
+      <section class="card calendar-card" aria-labelledby="calendar-title">
+        <div class="card-head"><div><h2 id="calendar-title">Calendrier</h2><p>Activité des clients et des ventes</p></div><div class="month-nav"><button type="button" class="icon-btn" id="prev-month" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="month-label" id="calendar-month" aria-live="polite"></span><button type="button" class="icon-btn" id="next-month" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
+        <div class="calendar-layout"><div id="calendar-grid" class="calendar-grid" role="group" aria-labelledby="calendar-month"></div><div class="agenda"><h3>Ventes par client</h3><p id="calendar-preview-day"></p><div id="calendar-preview-chart" class="calendar-chart" aria-live="polite"></div></div></div>
+      </section>
+      <section class="card mix-card" aria-labelledby="mix-title"><div class="card-head"><div><h2 id="mix-title"></h2><p id="mix-description"></p></div><div class="stock-mix-header"><a class="crm-summary-link" href="#stock">Ouvrir Stocks →</a><span class="glyph" id="mix-icon"></span></div></div><div class="mix-rows" id="mix"></div><div class="mix-foot" id="mix-total"></div></section>
+    </div>
+    <p id="update-status" class="visually-hidden" role="status"></p>
+    </div>
+    <section id="page-sales" class="clients-page" aria-labelledby="sales-title" hidden>
+      <header class="clients-header card">
+        <div><h1 id="sales-title" tabindex="-1">Ventes</h1><p>Suivez vos opportunités et les ventes conclues.</p></div>
+        <button id="add-sale" class="client-primary" type="button"><span aria-hidden="true">＋</span> Nouvelle opportunité</button>
+      </header>
+      <div class="clients-dashboard">
+        <div class="client-kpis" aria-label="Indicateurs des ventes">
+          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Valeur en cours</h2><p id="sales-open-value" class="metric-value num">0 €</p></article>
+          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Montant gagné</h2><p id="sales-won-value" class="metric-value num">0 €</p></article>
+          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Opportunités ouvertes</h2><p id="sales-open-count" class="metric-value num">0</p></article>
+          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Taux de conversion</h2><p id="sales-conversion" class="metric-value num">—</p><p class="client-feedback">Parmi les opportunités clôturées</p></article>
+        </div>
+        <section class="client-distribution card" aria-labelledby="sales-pipeline-title">
+          <div class="card-head"><div><h2 id="sales-pipeline-title">Pipeline commercial</h2><p>Nombre et valeur des opportunités par statut</p></div><span class="glyph"><svg class="ico" aria-hidden="true"><use href="#i-sales"/></svg></span></div>
+          <div id="sales-pipeline" class="sales-pipeline"></div>
+        </section>
+      </div>
+      <section class="client-list card" aria-labelledby="sales-list-title">
+        <div class="card-head"><div><h2 id="sales-list-title">Opportunités</h2><p id="sales-results"></p></div></div>
+        <div class="client-tools">
+          <label class="auth-input"><input id="sales-search" type="search" aria-label="Rechercher une opportunité" placeholder="Rechercher par nom ou client"></label>
+          <select id="sales-filter" class="select" aria-label="Filtrer les opportunités"><option value="">Tous les statuts</option><option value="open">En cours</option><option value="won">Gagnées</option><option value="lost">Perdues</option></select>
+        </div>
+        <div class="client-table-wrap" tabindex="0" role="region" aria-label="Liste des opportunités">
+          <table class="client-table" role="table"><thead><tr><th scope="col">Opportunité / client</th><th scope="col">Montant</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead><tbody id="sales-rows" role="rowgroup"></tbody></table>
+        </div>
+        <p id="sales-empty" class="client-empty" hidden></p>
+        <p id="sales-feedback" class="client-feedback" role="status"></p>
+      </section>
+    </section>
+    <section id="page-clients" class="clients-page" aria-labelledby="clients-title" hidden>
+      <header class="clients-header card">
+        <div><h1 id="clients-title" tabindex="-1">Clients</h1><p>Gérez vos fiches et suivez votre portefeuille.</p></div>
+        <button id="add-client" class="client-primary" type="button"><span aria-hidden="true">＋</span> Ajouter un client</button>
+      </header>
+      <div class="clients-dashboard">
+        <div class="client-kpis" aria-label="Indicateurs clients">
+          <article class="client-kpi card"><h2 class="metric-head">Total des fiches</h2><p id="client-total" class="metric-value num">0</p></article>
+          <article class="client-kpi card"><h2 class="metric-head">Clients actifs</h2><p id="client-active" class="metric-value num">0</p></article>
+          <article class="client-kpi card"><h2 class="metric-head">Prospects</h2><p id="client-prospect" class="metric-value num">0</p></article>
+          <article class="client-kpi card"><h2 class="metric-head">Inactifs</h2><p id="client-inactive" class="metric-value num">0</p></article>
+        </div>
+        <section class="client-distribution card" aria-labelledby="client-distribution-title">
+          <div class="card-head"><div><h2 id="client-distribution-title">Répartition par statut</h2><p>Ensemble du portefeuille</p></div><span class="glyph"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span></div>
+          <div class="client-breakdown"><div id="client-donut" class="client-donut" aria-hidden="true"></div><div id="client-legend" class="client-legend"></div></div>
+        </section>
+      </div>
+      <section class="client-list card" aria-labelledby="client-list-title">
+        <div class="card-head"><div><h2 id="client-list-title">Liste des clients</h2><p id="client-results"></p></div></div>
+        <div class="client-tools">
+          <label class="auth-input"><input id="client-search" type="search" aria-label="Rechercher un client" placeholder="Rechercher par nom, société ou e-mail"></label>
+          <select id="client-filter" class="select" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><option value="active">Actifs</option><option value="prospect">Prospects</option><option value="inactive">Inactifs</option></select>
+        </div>
+        <div class="client-table-wrap" tabindex="0" role="region" aria-label="Fiches clients">
+          <table class="client-table" role="table"><thead><tr><th scope="col">Client</th><th scope="col">Catégorie</th><th scope="col">Montant</th><th scope="col">Payé</th><th scope="col">Reste</th><th scope="col">Statut</th><th scope="col">Conversion en client</th><th scope="col">Actions</th></tr></thead><tbody id="client-rows" role="rowgroup"></tbody></table>
+        </div>
+        <p id="client-empty" class="client-empty" hidden></p>
+        <p id="client-feedback" class="client-feedback" role="status"></p>
+      </section>
+    </section>
+    <section id="page-invoices" class="clients-page" aria-labelledby="invoices-title" hidden>
+      <header class="clients-header card"><div><h1 id="invoices-title" tabindex="-1">Factures</h1><p>Encaissez les paiements, activez vos clients et imprimez la preuve de paiement.</p></div></header>
+      <p id="invoice-empty" class="client-empty card" hidden>Aucune facture pour l’instant. Dans Clients, cliquez sur « Convertir en client » pour en créer une.</p>
+      <div id="invoice-layout" class="invoice-layout" hidden>
+        <aside class="card invoice-side" aria-label="Liste des factures"><div class="card-head"><div><h2>Toutes les factures</h2></div></div><div id="invoice-list" class="invoice-list"></div></aside>
+        <div class="invoice-main">
+          <form id="invoice-form" class="card invoice-tools">
+            <div class="auth-field"><label for="invoice-amount">Montant reçu (€)</label><div class="auth-input"><input id="invoice-amount" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+            <button id="invoice-pay" class="client-primary" type="submit">Valider le paiement</button>
+            <button id="invoice-print" class="client-action invoice-print" type="button">Imprimer la facture</button>
+          </form>
+          <article id="invoice-sheet" class="invoice-sheet" aria-label="Aperçu de la facture"></article>
+          <p id="invoice-feedback" class="client-feedback" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="page-stock" class="clients-page" aria-labelledby="stock-title" hidden>
+      <header class="clients-header card">
+        <div><h1 id="stock-title" tabindex="-1">Stocks</h1><p>Gérez vos articles, vos quantités et vos seuils d’alerte.</p></div>
+        <button id="add-stock" class="client-primary" type="button"><span aria-hidden="true">＋</span> Ajouter un article</button>
+      </header>
+      <div class="clients-dashboard">
+        <div class="client-kpis" aria-label="Indicateurs de stock">
+          <article class="client-kpi card"><h2 class="metric-head">Articles</h2><p id="stock-article-count" class="metric-value num">0</p></article>
+          <article class="client-kpi card"><h2 class="metric-head">Unités en stock</h2><p id="stock-unit-count" class="metric-value num">0</p></article>
+          <article class="client-kpi card"><h2 class="metric-head">Stock faible</h2><p id="stock-low-count" class="metric-value num">0</p></article>
+          <article class="client-kpi card"><h2 class="metric-head">En rupture</h2><p id="stock-out-count" class="metric-value num">0</p></article>
+        </div>
+        <section class="client-distribution card" aria-labelledby="stock-category-title">
+          <div class="card-head"><div><h2 id="stock-category-title">Stock par catégorie</h2><p>Quantités actuellement disponibles</p></div><span class="glyph"><svg class="ico" aria-hidden="true"><use href="#i-stock"/></svg></span></div>
+          <div id="stock-categories" class="mix-rows"></div>
+        </section>
+      </div>
+      <section class="client-list card" aria-labelledby="stock-list-title">
+        <div class="card-head"><div><h2 id="stock-list-title">Inventaire</h2><p id="stock-results"></p></div></div>
+        <div class="client-tools">
+          <label class="auth-input"><input id="stock-search" type="search" aria-label="Rechercher un article" placeholder="Rechercher par nom, référence ou catégorie"></label>
+          <select id="stock-filter" class="select" aria-label="Filtrer par disponibilité"><option value="">Tous les statuts</option><option value="available">Disponibles</option><option value="low">Stock faible</option><option value="out">En rupture</option></select>
+        </div>
+        <div class="client-table-wrap" tabindex="0" role="region" aria-label="Articles en stock">
+          <table class="client-table" role="table"><thead><tr><th scope="col">Article</th><th scope="col">Quantité</th><th scope="col">Disponibilité</th><th scope="col">Actions</th></tr></thead><tbody id="stock-rows" role="rowgroup"></tbody></table>
+        </div>
+        <p id="stock-empty" class="client-empty" hidden></p>
+        <p id="stock-feedback" class="client-feedback" role="status"></p>
+      </section>
+    </section>
+    <section id="page-calendar" class="clients-page" aria-labelledby="calendar-page-title" hidden>
+      <header class="clients-header card">
+        <div><h1 id="calendar-page-title" tabindex="-1">Calendrier</h1><p>Choisis un jour pour voir les actions et les ventes par client.</p></div>
+        <button id="calendar-today" class="client-action" type="button">Aujourd’hui</button>
+      </header>
+      <div class="calendar-workspace">
+        <section class="calendar-card card" aria-labelledby="calendar-full-month">
+          <div class="card-head"><h2 id="calendar-full-month" aria-live="polite"></h2><div class="month-nav">
+            <button id="calendar-prev" type="button" class="icon-btn" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button>
+            <button id="calendar-next" type="button" class="icon-btn" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          </div></div>
+          <div id="calendar-full-grid" class="calendar-grid" role="group" aria-labelledby="calendar-full-month"></div>
+        </section>
+        <section class="calendar-card card calendar-detail" aria-labelledby="calendar-day-title">
+          <div class="card-head"><h2 id="calendar-day-title"></h2></div>
+          <div class="calendar-day-stats" aria-live="polite">
+            <div><small>Actions clients</small><strong id="calendar-client-count">0</strong></div>
+            <div><small>Ventes gagnées</small><strong id="calendar-won-count">0</strong></div>
+            <div><small>Montant gagné</small><strong id="calendar-won-total">0 €</strong></div>
+            <div><small>Mouvements de stock</small><strong id="calendar-stock-moves">0</strong><small id="calendar-stock-delta"></small></div>
+          </div>
+          <div><div class="card-head"><h2>Ventes gagnées par client</h2></div><div id="calendar-sales-chart" class="calendar-chart" aria-live="polite"></div></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="client-dialog" class="auth-dialog" aria-labelledby="client-dialog-title">
+  <div class="card-head"><h2 id="client-dialog-title">Ajouter un client</h2></div>
+  <form id="client-form">
+    <div class="auth-field"><label for="client-name">Nom complet</label><div class="auth-input"><input id="client-name" name="name" maxlength="90" required autofocus></div></div>
+    <div class="auth-field"><label for="client-company">Société <small>facultatif</small></label><div class="auth-input"><input id="client-company" name="company" maxlength="100"></div></div>
+    <div class="auth-field"><label for="client-email">E-mail <small>facultatif</small></label><div class="auth-input"><input id="client-email" name="email" type="email" maxlength="254"></div></div>
+    <div class="auth-field"><label for="client-phone">Téléphone <small>facultatif</small></label><div class="auth-input"><input id="client-phone" name="phone" type="tel" maxlength="40"></div></div>
+    <div class="auth-field"><label for="client-category">Catégorie <small>facultatif</small></label><div class="auth-input"><input id="client-category" name="category" list="client-category-options" maxlength="60" placeholder="Formation, Coaching…"></div><datalist id="client-category-options"><option value="Formation"><option value="Coaching"><option value="Conseil"><option value="Événement"><option value="Abonnement"></datalist></div>
+    <div class="client-form-money"><div class="auth-field"><label for="client-amount">Montant total (€)</label><div class="auth-input"><input id="client-amount" name="total" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div></div><div class="auth-field"><label for="client-paid">Montant payé (€)</label><div class="auth-input"><input id="client-paid" name="paid" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div></div></div>
+    <p id="client-remaining" class="client-remaining" aria-live="polite"></p>
+    <div class="auth-field"><label for="client-state">Statut</label><select id="client-state" name="state" class="select client-form-select"><option value="active">Actif</option><option value="prospect">Prospect</option><option value="inactive">Inactif</option></select></div>
+    <p id="client-form-feedback" class="auth-error" role="alert"></p>
+    <div class="client-dialog-actions"><button type="button" class="client-action" data-client-close>Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="client-delete-dialog" class="auth-dialog" aria-labelledby="client-delete-title" aria-describedby="client-delete-message">
+  <div class="card-head"><h2 id="client-delete-title">Supprimer le client ?</h2></div>
+  <p id="client-delete-message" class="auth-intro"></p>
+  <p id="client-delete-feedback" class="auth-error" role="alert"></p>
+  <form id="client-delete-form" class="client-dialog-actions">
+    <button type="button" class="client-action" data-client-close autofocus>Annuler</button><button type="submit" class="client-primary client-delete">Supprimer</button>
+  </form>
+</dialog>
+<dialog id="sale-dialog" class="auth-dialog" aria-labelledby="sale-dialog-title">
+  <div class="card-head"><h2 id="sale-dialog-title">Nouvelle opportunité</h2></div>
+  <form id="sale-form">
+    <div class="auth-field"><label for="sale-title">Nom de l’opportunité</label><div class="auth-input"><input id="sale-title" name="title" maxlength="100" required autofocus></div></div>
+    <div class="auth-field"><label for="sale-client">Client</label><div class="auth-input"><input id="sale-client" name="client" list="sale-client-options" maxlength="100" required></div><datalist id="sale-client-options"></datalist></div>
+    <div class="auth-field"><label for="sale-amount">Montant (€)</label><div class="auth-input"><input id="sale-amount" name="amount" type="number" min="0" max="999999999" step="0.01" required></div></div>
+    <div class="auth-field"><label for="sale-state">Statut</label><select id="sale-state" name="state" class="select client-form-select"><option value="open">En cours</option><option value="won">Gagnée</option><option value="lost">Perdue</option></select></div>
+    <p id="sale-form-feedback" class="auth-error" role="alert"></p>
+    <div class="client-dialog-actions"><button type="button" class="client-action" data-sale-close>Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="sale-delete-dialog" class="auth-dialog" aria-labelledby="sale-delete-title" aria-describedby="sale-delete-message">
+  <div class="card-head"><h2 id="sale-delete-title">Supprimer l’opportunité ?</h2></div>
+  <p id="sale-delete-message" class="auth-intro"></p>
+  <p id="sale-delete-feedback" class="auth-error" role="alert"></p>
+  <form id="sale-delete-form" class="client-dialog-actions">
+    <button type="button" class="client-action" data-sale-close autofocus>Annuler</button><button type="submit" class="client-primary client-delete">Supprimer</button>
+  </form>
+</dialog>
+<dialog id="stock-dialog" class="auth-dialog" aria-labelledby="stock-dialog-title">
+  <div class="card-head"><h2 id="stock-dialog-title">Ajouter un article</h2></div>
+  <form id="stock-form">
+    <div class="auth-field"><label for="stock-name">Nom de l’article</label><div class="auth-input"><input id="stock-name" name="itemName" maxlength="100" required autofocus></div></div>
+    <div class="auth-field"><label for="stock-reference">Référence <small>facultative</small></label><div class="auth-input"><input id="stock-reference" name="reference" maxlength="50"></div></div>
+    <div class="auth-field"><label for="stock-category">Catégorie <small>facultative</small></label><div class="auth-input"><input id="stock-category" name="category" maxlength="70"></div></div>
+    <div class="auth-field"><label for="stock-quantity">Quantité</label><div class="auth-input"><input id="stock-quantity" name="quantity" type="number" min="0" max="999999999" step="1" value="0" required></div></div>
+    <div class="auth-field"><label for="stock-threshold">Seuil d’alerte</label><div class="auth-input"><input id="stock-threshold" name="threshold" type="number" min="0" max="999999999" step="1" value="0" required></div></div>
+    <p id="stock-form-feedback" class="auth-error" role="alert"></p>
+    <div class="client-dialog-actions"><button type="button" class="client-action" data-stock-close>Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="stock-move-dialog" class="auth-dialog" aria-labelledby="stock-move-title">
+  <div class="card-head"><h2 id="stock-move-title">Mouvement de stock</h2></div>
+  <p id="stock-move-item" class="auth-intro"></p>
+  <form id="stock-move-form">
+    <div class="auth-field"><label for="stock-direction">Type de mouvement</label><select id="stock-direction" name="direction" class="select client-form-select"><option value="in">Entrée</option><option value="out">Sortie</option></select></div>
+    <div class="auth-field"><label for="stock-move-quantity">Nombre d’unités</label><div class="auth-input"><input id="stock-move-quantity" name="quantity" type="number" min="1" max="999999999" step="1" required autofocus></div></div>
+    <p id="stock-move-feedback" class="auth-error" role="alert"></p>
+    <div class="client-dialog-actions"><button type="button" class="client-action" data-stock-close>Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
+  </form>
+</dialog>
+<dialog id="stock-delete-dialog" class="auth-dialog" aria-labelledby="stock-delete-title" aria-describedby="stock-delete-message">
+  <div class="card-head"><h2 id="stock-delete-title">Supprimer l’article ?</h2></div>
+  <p id="stock-delete-message" class="auth-intro"></p>
+  <p id="stock-delete-feedback" class="auth-error" role="alert"></p>
+  <form id="stock-delete-form" class="client-dialog-actions"><button type="button" class="client-action" data-stock-close autofocus>Annuler</button><button type="submit" class="client-primary client-delete">Supprimer</button></form>
+</dialog>
+<div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+<script src="./noria-crm.js" defer></script>
+</body>
+</html>
