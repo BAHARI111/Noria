@@ -594,17 +594,18 @@ function initializeClients(){
     const last=Math.max(0,...clients.map(client=>parseInt(String(client.invoiceNo||'').split('-').pop(),10)||0));
     return 'FAC-'+new Date().getFullYear()+'-'+String(last+1).padStart(4,'0');
   };
-  function convert(client){
+  function convert(client,error=feedback){
     if(!(client.total>0)){
-      report('Renseignez d’abord le montant de '+client.name+' pour créer sa facture.',true);
-      openForm(client);
-      return;
+      openForm(client,true);
+      form.elements.total.focus();
+      return false;
     }
-    if(!client.invoiceNo){
-      const invoice={...client,invoiceNo:nextInvoice(),invoiceDate:dateKey(new Date()),payments:client.payments||[]};
-      if(!save('edit',invoice,'Facture '+invoice.invoiceNo+' créée pour '+client.name+'.',feedback))return;
-    }
+    const invoice={...client,state:'active',invoiceNo:client.invoiceNo||nextInvoice(),
+      invoiceDate:client.invoiceDate||dateKey(new Date()),payments:client.payments||[]};
+    if(!save('edit',invoice,client.name+' est maintenant client actif.',error))return false;
     openInvoice(client.id);
+    notify('Client activé · Facture '+invoice.invoiceNo);
+    return true;
   }
   function openInvoice(id){
     selectedInvoice=id;
@@ -615,17 +616,20 @@ function initializeClients(){
   function invoiceHtml(c){
     const total=c.total||0,paid=c.paid||0,left=owed(c),done=total>0&&left===0;
     const stamp=done?['paid','Payée']:paid?['partial','Paiement partiel']:['due','À payer'];
-    const lines=(c.payments||[]).map(p=>'<li><span>'+dayText(p.at)+'</span><b class="num">'+amountText(p.amount)+'</b></li>').join('')||'<li class="muted">Aucun paiement enregistré.</li>';
+    const payments=c.payments||[];
+    const initial=paid-payments.reduce((sum,p)=>sum+p.amount,0);
+    const lines=(initial>0?'<li><span>Versement hors historique</span><b class="num">'+amountText(initial)+'</b></li>':'')+payments.map(p=>'<li><span>'+dayText(p.at)+'</span><b class="num">'+amountText(p.amount)+'</b></li>').join('')||'<li class="muted">Aucun paiement enregistré.</li>';
     return '<header class="inv-head"><div class="inv-logo"><span class="brand-mark">'+icon('brand')+'</span><div><b>Noria</b><small>Academy</small></div></div><div class="inv-meta"><h2>Facture</h2><p>N° <strong>'+escapeHtml(c.invoiceNo)+'</strong></p><p>Date : '+dayText(c.invoiceDate||dateKey(new Date()))+'</p></div></header>'
       +'<div class="inv-stamp" data-state="'+stamp[0]+'">'+stamp[1]+'</div>'
       +'<section class="inv-parties"><div><small>Facturé à</small><strong>'+escapeHtml(c.name)+'</strong>'+[c.company,c.email,c.phone].filter(Boolean).map(value=>'<p>'+escapeHtml(value)+'</p>').join('')+'</div><div><small>Émetteur</small><strong>Noria Academy</strong><p>Service facturation</p></div></section>'
-      +'<table class="inv-lines"><thead><tr><th>Description</th><th>Catégorie</th><th>Montant</th></tr></thead><tbody><tr><td>Prestation — '+escapeHtml(c.name)+'</td><td>'+escapeHtml(c.category||'—')+'</td><td class="num">'+amountText(total)+'</td></tr></tbody></table>'
+      +'<table class="inv-lines"><thead><tr><th>Description</th><th>Quantité</th><th>Montant</th></tr></thead><tbody><tr><td>'+escapeHtml(c.category||'Prestation Noria Academy')+'</td><td>1</td><td class="num">'+amountText(total)+'</td></tr></tbody></table>'
       +'<div class="inv-totals"><div><span>Total</span><b class="num">'+amountText(total)+'</b></div><div><span>Déjà payé</span><b class="num">'+amountText(paid)+'</b></div><div class="inv-due"><span>Reste à payer</span><b class="num">'+amountText(left)+'</b></div></div>'
       +'<section class="inv-payments"><h3>Paiements reçus</h3><ul>'+lines+'</ul></section>'
-      +'<footer class="inv-foot">'+(done?'Paiement reçu en totalité. Ce document fait foi de preuve de paiement : '+escapeHtml(c.name)+' est client actif chez Noria Academy.':'Reste à régler : '+amountText(left)+'. Merci de votre confiance.')+'</footer>';
+      +'<footer class="inv-foot">'+(done?'Facture acquittée. Merci de votre confiance.':'Merci d’indiquer la référence '+escapeHtml(c.invoiceNo)+' lors du règlement.')+'</footer>';
   }
   function renderInvoices(){
     const docs=clients.filter(client=>client.invoiceNo).sort((a,b)=>b.invoiceNo.localeCompare(a.invoiceNo));
+    $('#invoice-feedback').textContent='';
     const list=$('#invoice-list');
     list.replaceChildren();
     $('#invoice-empty').hidden=docs.length>0;
@@ -660,14 +664,18 @@ function initializeClients(){
     const paid=Math.min(client.total,(client.paid||0)+amount);
     const done=paid>=client.total;
     const next={...client,paid,payments:[...(client.payments||[]),{at:new Date().toISOString(),amount}],state:done&&client.state==='prospect'?'active':client.state};
-    save('edit',next,done?'Paiement validé : '+client.name+' est maintenant client actif.':'Paiement de '+amountText(amount)+' enregistré.',$('#invoice-feedback'));
+    save('edit',next,done?'Facture réglée en totalité.':'Paiement de '+amountText(amount)+' enregistré.',$('#invoice-feedback'));
   }
   function printInvoice(){
     const client=clients.find(item=>item.id===selectedInvoice);
     if(!client)return;
     const root=document.createElement('div');
     root.id='print-root';
-    root.append($('#invoice-sheet').cloneNode(true));
+    const sheet=$('#invoice-sheet').cloneNode(true);
+    sheet.removeAttribute('id');
+    sheet.querySelector('.brand-mark svg').replaceChildren(...$('#i-brand').cloneNode(true).childNodes);
+    sheet.querySelector('.brand-mark svg').setAttribute('viewBox','0 0 24 24');
+    root.append(sheet);
     document.body.append(root);
     const title=document.title;
     document.title=client.invoiceNo+' · '+client.name;
@@ -812,12 +820,17 @@ function initializeClients(){
     renderList();
     renderInvoices();
   }
-  function openForm(client=null){
+  function openForm(client=null,converting=false){
+    form.dataset.convert=String(converting);
+    form.elements.total.required=converting||!!client?.invoiceNo;
+    form.elements.total.min=form.elements.total.required?'0.01':'0';
+    form.elements.state.disabled=converting;
+    form.querySelector('[type=submit]').textContent=converting?'Créer la facture':'Enregistrer';
     editing=client?.id??null;
     form.reset();
     form.elements.name.setCustomValidity('');
     $('#client-form-feedback').textContent='';
-    $('#client-dialog-title').textContent=client?'Modifier le client':'Ajouter un client';
+    $('#client-dialog-title').textContent=converting?'Indiquez le montant à facturer':client?'Modifier le client':'Ajouter un client';
     if(client){
       for(const field of fields)form.elements[field].value=client[field];
       form.elements.category.value=client.category||'';
@@ -868,8 +881,15 @@ function initializeClients(){
     const prior=clients.find(client=>client.id===editing)||{};
     const total=cents(form.elements.total.value),paid=cents(form.elements.paid.value);
     if(paid>total){$('#client-form-feedback').textContent='Le montant payé dépasse le montant total.';return;}
+    if(paid<(prior.payments||[]).reduce((sum,p)=>sum+p.amount,0)){
+      $('#client-form-feedback').textContent='Le montant payé est inférieur aux versements déjà enregistrés.';
+      return;
+    }
     const record={...prior,id:editing??crypto.randomUUID(),...values,category:form.elements.category.value.trim(),total,paid};
-    if(record.state==='prospect'&&total>0&&paid>=total)record.state='active';
+    if(form.dataset.convert==='true'){
+      if(convert(record,$('#client-form-feedback')))dialog.close();
+      return;
+    }
     const message=editing?'Fiche modifiée.':'Client ajouté.';
     if(save(editing?'edit':'add',record,message,$('#client-form-feedback')))closeDialog(dialog);
   });

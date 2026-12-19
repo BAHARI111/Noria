@@ -1,4 +1,5 @@
 :root {
+  --lime:#c6f432;
   color-scheme:light;
   --ink:#0a0a0b;
   --sub:#4a4a50;
@@ -1569,7 +1570,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .inv-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 30px;background:radial-gradient(420px 200px at 100% 0,#c6f43240,transparent 70%),linear-gradient(115deg,#0a0a0b,#1a1b1d 60%,#2a3a10);color:#fff}
 .inv-logo{display:flex;align-items:center;gap:12px}.inv-logo b{font-size:24px;letter-spacing:-.02em;display:block;line-height:1}.inv-logo small{color:#c6f432;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:11px}
 .inv-meta{text-align:right}.inv-meta h2{margin:0;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#c6f432}.inv-meta p{margin:2px 0 0;font-size:13px;color:#d4d4d8}
-.inv-stamp{position:absolute;right:34px;top:116px;transform:rotate(-7deg);padding:6px 16px;border:2px solid #0a0a0b;border-radius:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:15px;background:#ececE7;color:#0a0a0b}
+.inv-stamp{width:fit-content;margin:18px 30px 0 auto;padding:6px 12px;border:1px solid;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .inv-stamp[data-state=paid]{background:linear-gradient(110deg,#d7ff4a,#84cc16)}.inv-stamp[data-state=partial]{background:#0a0a0b;color:#c6f432}
 .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:30px 30px 10px}
 .inv-parties small{display:block;color:#6a6a72;text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-bottom:4px}.inv-parties strong{font-size:16px}.inv-parties p{margin:2px 0;font-size:13px;color:#4a4a50}
@@ -1582,7 +1583,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .inv-payments{padding:14px 30px}.inv-payments h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#6a6a72}
 .inv-payments ul{list-style:none;margin:0;padding:0}.inv-payments li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #deded8;font-size:13px}.inv-payments .muted{color:#6a6a72}
 .inv-foot{padding:16px 30px 24px;font-size:13px;color:#2a2a2e;background:linear-gradient(180deg,#fff,#f1fbd0);border-top:1px solid #e4e4de}
-@media(max-width:900px){.invoice-layout{grid-template-columns:1fr}.inv-stamp{top:auto;bottom:22px;right:22px}.inv-parties{grid-template-columns:1fr}}
+@media(max-width:900px){.invoice-layout{grid-template-columns:1fr}.inv-parties{grid-template-columns:1fr}}
 @page{size:A4;margin:12mm}
 html.printing body>*:not(#print-root){display:none!important}
 html.printing body{background:#fff!important}
@@ -1590,6 +1591,42 @@ html.printing body{background:#fff!important}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){.clients-page,#page-overview,.toast{animation:none}}
 #print-root .inv-parties{grid-template-columns:1fr 1fr}
-#print-root .inv-stamp{top:116px;bottom:auto;right:34px}
+
 .invoice-print{background:linear-gradient(135deg,#26262b,#0a0a0b);color:#c6f432;border-color:#0a0a0b;font-weight:700;padding:11px 18px;border-radius:12px}
 .invoice-print:hover{box-shadow:0 8px 20px #0a0a0b40;transform:translateY(-2px)}
+
+.client-primary,.auth-primary,.convert-btn,.inv-totals .inv-due,.inv-stamp[data-state=paid]{
+  background:var(--lime);color:var(--ink);box-shadow:none
+}
+.invoice-print,.inv-head,.invoice-item[aria-pressed=true]{background:var(--ink)}
+.inv-head{border-bottom:5px solid var(--lime)}
+.invoice-item[aria-pressed=true]{box-shadow:inset 4px 0 var(--lime)}
+.invoice-item[aria-pressed=true] .client-pill{border:1px solid currentColor}
+.invoice-item,.invoice-main,.invoice-side,.inv-who,.invoice-layout{min-width:0;overflow-wrap:anywhere}
+.invoice-item{grid-template-columns:minmax(0,1fr) auto}
+.inv-parties{padding-top:14px;overflow-wrap:anywhere}
+.inv-lines td:first-child{overflow-wrap:anywhere}
+.inv-lines th:nth-child(2),.inv-lines td:nth-child(2){text-align:center}
+.inv-foot{background:white}
+.invoice-tools button,.convert-btn{min-height:44px}
+@media screen and (max-width:900px){
+  .invoice-layout{grid-template-columns:minmax(0,1fr)}
+  .invoice-main{grid-row:1}
+  .invoice-tools button{flex:auto}
+}
+@media screen and (max-width:540px){
+  .inv-head{align-items:start;flex-direction:column;padding:18px}
+  .inv-meta{text-align:left}
+  .inv-meta h2{font-size:20px}
+  .inv-lines{width:calc(100% - 24px);margin:12px}
+  .inv-lines td,.inv-lines th{padding:10px 4px;font-size:12px;letter-spacing:0}
+  .inv-lines th{font-size:10px}
+  .inv-parties,.inv-payments,.inv-foot{padding:14px}
+  .inv-totals{width:auto;margin:12px}
+  .inv-stamp{margin-right:14px}
+}
+@media print{
+  #print-root .invoice-sheet{overflow:visible}
+  .inv-head,.inv-totals,.inv-payments li,.inv-lines tr,.inv-parties{break-inside:avoid}
+  .inv-logo .brand-mark{box-shadow:none}
+}

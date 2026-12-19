@@ -233,7 +233,7 @@
       </section>
     </section>
     <section id="page-invoices" class="clients-page" aria-labelledby="invoices-title" hidden>
-      <header class="clients-header card"><div><h1 id="invoices-title" tabindex="-1">Factures</h1><p>Encaissez les paiements, activez vos clients et imprimez la preuve de paiement.</p></div></header>
+      <header class="clients-header card"><div><h1 id="invoices-title" tabindex="-1">Factures</h1><p>Consultez vos factures, enregistrez les règlements et imprimez un exemplaire pour le client.</p></div></header>
       <p id="invoice-empty" class="client-empty card" hidden>Aucune facture pour l’instant. Dans Clients, cliquez sur « Convertir en client » pour en créer une.</p>
       <div id="invoice-layout" class="invoice-layout" hidden>
         <aside class="card invoice-side" aria-label="Liste des factures"><div class="card-head"><div><h2>Toutes les factures</h2></div></div><div id="invoice-list" class="invoice-list"></div></aside>
@@ -241,7 +241,7 @@
           <form id="invoice-form" class="card invoice-tools">
             <div class="auth-field"><label for="invoice-amount">Montant reçu (€)</label><div class="auth-input"><input id="invoice-amount" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
             <button id="invoice-pay" class="client-primary" type="submit">Valider le paiement</button>
-            <button id="invoice-print" class="client-action invoice-print" type="button">Imprimer la facture</button>
+            <button id="invoice-print" class="client-action invoice-print" type="button">Imprimer / PDF</button>
           </form>
           <article id="invoice-sheet" class="invoice-sheet" aria-label="Aperçu de la facture"></article>
           <p id="invoice-feedback" class="client-feedback" role="status"></p>
