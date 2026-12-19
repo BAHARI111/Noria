@@ -1701,3 +1701,34 @@ html.printing,html.printing body{background:#fff!important}
 
 #page-sales .client-table .cash-in{color:var(--lime)}
 #page-sales .client-table .cash-out{color:#ffa19a}
+
+.region-field select,.cash-country select{width:100%;max-width:100%;min-height:41px;color:var(--ink);background:var(--surface)}
+.cash-country{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%}
+.cash-country select{width:min(290px,100%)}
+#page-sales .card-head{flex-wrap:wrap;gap:10px}
+#sale-dialog{width:min(580px,94vw)}
+#purchase{padding:12px;border:1px solid var(--edge);border-radius:12px;margin:0;min-width:0}
+#purchase legend{font-weight:700;padding:0 6px}
+.item-line{display:grid;grid-template-columns:1.5fr .8fr 1fr auto;gap:7px;align-items:end;margin-bottom:10px}
+.item-line label{font-size:12px;color:var(--sub);min-width:0}
+.item-line input{display:block;margin-top:4px;min-width:0;width:100%;height:40px;padding:7px;background:#101012;color:var(--ink)}
+.item-line button{height:40px}
+.pager{margin-top:12px;justify-content:flex-end}
+@media(max-width:540px){.item-line{grid-template-columns:1fr 1fr auto}.item-line label:first-child{grid-column:1/-1}#sale-form{min-width:0;grid-template-columns:minmax(0,1fr)}}
+
+#sale-form .client-dialog-actions{position:sticky;bottom:0;background:#0d0d0b;padding:10px 0;margin-top:0;z-index:1}
+#sale-form .auth-field,#sale-form .client-hint,#sale-form .auth-error{margin:0}
+#sale-form .auth-error:empty{display:none}
+#sale-form .auth-field{min-width:0}
+#sale-form input{min-width:0}
+@media(min-width:560px){
+  #sale-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #sale-form>*{grid-column:1/-1}
+  #sale-form .auth-field:not(:has(#sale-note)){grid-column:auto}
+}
+@media(max-width:559px){
+  #sale-dialog{padding:16px}
+  #sale-form .client-dialog-actions{bottom:-14px}
+  #sale-form{gap:8px}
+  #purchase{padding:8px}
+}

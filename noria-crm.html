@@ -50,6 +50,7 @@
           <div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><input id="auth-email" name="email" type="email" autocomplete="username" maxlength="254" placeholder="vous@exemple.com" required aria-describedby="auth-email-error"></div>
           <p class="auth-error" id="auth-email-error"></p>
         </div>
+        <div class="auth-field region-field" id="auth-country-field" hidden><label for="auth-country">Pays de votre organisation</label><select class="select" id="auth-country" name="country" autocomplete="country" aria-describedby="auth-country-error" disabled></select><p class="auth-error" id="auth-country-error"></p></div>
         <div class="auth-field">
           <label for="auth-password">Mot de passe</label>
           <div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="8 caractères minimum" required aria-describedby="auth-password-error"><button type="button" class="reveal" aria-label="Afficher le mot de passe" aria-pressed="false" aria-controls="auth-password"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
@@ -79,6 +80,7 @@
   <form id="social-form" novalidate>
     <fieldset class="auth-fields" disabled>
     <div class="auth-field"><label for="social-name">Nom complet</label><div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><input id="social-name" name="displayName" placeholder="Votre prénom et nom" autocomplete="name" maxlength="90" required aria-describedby="social-name-error"></div><p class="auth-error" id="social-name-error"></p></div>
+    <div class="auth-field region-field" id="social-country-field" hidden><label for="social-country">Pays de votre organisation</label><select class="select" id="social-country" name="country" autocomplete="country" aria-describedby="social-country-error" disabled></select><p class="auth-error" id="social-country-error"></p></div>
     <div class="auth-field"><label for="social-email">Adresse e-mail</label><div class="auth-input"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><input id="social-email" name="email" type="email" placeholder="vous@exemple.com" autocomplete="email" maxlength="254" required aria-describedby="social-email-error"></div><p class="auth-error" id="social-email-error"></p></div>
     <button class="auth-primary" type="submit"><span>Entrer dans la démo</span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     </fieldset>
@@ -182,8 +184,8 @@
         <article class="card client-kpi sales-kpi"><h2 class="metric-head">Solde disponible</h2><p class="metric-value num" id="cash-balance"></p><small>Entrées moins sorties</small></article><article class="card client-kpi sales-kpi"><h2 class="metric-head">Encaissements</h2><p class="metric-value num" id="cash-income"></p><small>Clients et autres recettes</small></article><article class="card client-kpi sales-kpi"><h2 class="metric-head">Sorties</h2><p class="metric-value num" id="cash-expense"></p><small>Dépenses et corrections</small></article><article class="card client-kpi sales-kpi"><h2 class="metric-head">Reste à recevoir</h2><p class="metric-value num" id="cash-due"></p><small>Hors solde disponible</small></article>
       </div>
       <section class="client-list card">
-        <div class="card-head"><div><h2>Historique des mouvements</h2><p id="sales-results"></p></div>
-          <label>Devise <select class="select" id="cash-unit"><option>EUR</option><option>MAD</option><option>USD</option><option>CAD</option><option>GBP</option><option>CHF</option></select></label>
+        <div class="card-head"><div><h2>Mouvements de trésorerie</h2><p id="sales-results"></p></div>
+          <label class="cash-country">Pays et devise <select class="select" id="cash-unit"></select></label>
         </div>
         <p id="unit-note" class="client-hint"></p>
         <div class="cash-tools">
@@ -195,6 +197,7 @@
         <div class="client-table-wrap" tabindex="0" aria-label="Journal de trésorerie">
           <table class="client-table"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Nature</th><th>Montant</th><th>Action</th></tr></thead><tbody id="sales-rows"></tbody></table>
         </div>
+        <div class="cash-tools pager" id="cash-pages" hidden><button id="cash-prev" class="client-action">Précédent</button><span id="cash-page"></span><button id="cash-next" class="client-action">Suivant</button></div>
         <p id="sales-empty" class="client-empty" hidden>Aucun mouvement à afficher.</p>
         <p id="sales-feedback" class="client-feedback" role="status"></p>
       </section>
@@ -336,7 +339,19 @@
     <datalist id="cash-options"></datalist>
     <div class="auth-field"><label for="sale-day">Date de règlement</label><div class="auth-input"><input id="sale-day" name="day" type="date" required></div></div>
     <div class="auth-field"><label for="sale-amount">Montant (<span class="cash-symbol">€</span>)</label><div class="auth-input"><input id="sale-amount" name="amount" type="number" step="0.01" min="0.01" max="999999999" required></div></div>
-    <div class="auth-field"><label for="sale-note">Détail, quantités ou référence (facultatif)</label><div class="auth-input"><input id="sale-note" name="note" maxlength="300" placeholder="10 ciseaux, 1 séchoir…"></div></div>
+    <div class="auth-field"><label for="sale-note">Note (facultatif)</label><div class="auth-input"><input id="sale-note" name="note" maxlength="300"></div></div>
+    <fieldset id="purchase" hidden>
+      <legend>Entrée en stock · facultatif</legend>
+      <p class="client-hint">Indiquez une quantité pour ajouter l’article. Laissez ce champ vide pour une dépense sans stock.</p>
+      <div id="purchase-lines"></div>
+      <button id="more-items" type="button" class="client-action">＋ Autre article</button>
+    </fieldset>
+    <template id="item-template"><div class="item-line">
+      <label>Article<input class="item-name select" maxlength="100" placeholder="Libellé de la dépense"></label>
+      <label>Quantité<input class="item-qty select" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,8}" maxlength="9" title="Nombre entier de 1 à 999 999 999"></label>
+      <label>Référence<input class="item-ref select" maxlength="60" placeholder="Facultative"></label>
+      <button type="button" class="client-action remove-item" aria-label="Retirer cet article">×</button>
+    </div></template>
     <p id="cash-preview" class="client-remaining" aria-live="polite"></p>
     <p id="sale-form-feedback" class="auth-error" role="alert"></p>
     <div class="client-dialog-actions"><button type="button" class="client-action" id="cash-close">Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
