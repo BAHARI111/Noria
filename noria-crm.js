@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const count = new Intl.NumberFormat('fr-FR');
-const money = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
+let money = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
 const shortDate = new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'});
 const dateLabel = new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const weekdayLabel = new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -14,15 +14,18 @@ const tints = ['#222f08','#17171a','#2b3a0a','#1c1c20'];
 const iconBackgrounds = ['#26340a','#1c1c20','#26340a','#1c1c20'];
 
 const definitions = {
-  revenue:{label:'Montant gagné',tab:'Ventes',icon:'sales',caption:'Total des ventes gagnées'},
+  revenue:{label:'Encaissements',tab:'Entrées',icon:'sales',caption:'Sur la période sélectionnée'},
+  expense:{label:'Sorties',tab:'Sorties',icon:'sales',caption:'Sur la période sélectionnée'},
+  balance:{label:'Solde disponible',icon:'sales',caption:'Toutes périodes'},
+  due:{label:'Reste à recevoir',icon:'goal',caption:'Crédit client en cours'},
   clients:{label:'Fiches clients',tab:'Clients',icon:'users',caption:'Portefeuille actuel'},
   stock:{label:'Unités en stock',icon:'stock',caption:'Inventaire actuel'},
-  orders:{label:'Opportunités ouvertes',icon:'goal',caption:'Pipeline actuel'}
+
 };
 const overview = {
   name:'Vue d’ensemble',title:'Bonjour, Mohammed.',
-  metrics:['revenue','clients','stock','orders'],series:['revenue','clients'],
-  chart:'Activité commerciale',gauge:'Taux de conversion',mix:'Stock par catégorie'
+  metrics:['balance','revenue','expense','due'],series:['revenue','expense','clients'],
+  chart:'Activité',gauge:'Taux de règlement',mix:'Stock par catégorie'
 };
 const pages = {
   overview:$('#page-overview'), sales:$('#page-sales'), clients:$('#page-clients'),
@@ -99,9 +102,9 @@ function liveSeries(){
   }
   const byDay=new Map();
   const add=(day,value)=>byDay.set(day,(byDay.get(day)||0)+value);
-  if(series==='revenue'){
+  if(series!=='clients'){
     for(const sale of salesWorkspace.records()){
-      if(sale.state==='won'&&sale.wonOn)add(sale.wonOn,sale.cents);
+      if(sale.day)add(sale.day,Math.max(0,series==='expense'?-sale.amount:sale.amount));
     }
   }else{
     for(const event of clientWorkspace.activity())if(event.action==='add')add(event.day,1);
@@ -118,11 +121,13 @@ function liveSeries(){
 function metricNumber(key){
   if(key==='stock')return sum(stockWorkspace.records().map(article=>article.quantity));
   if(key==='clients')return clientWorkspace.records().length;
-  const sales=salesWorkspace.records();
-  if(key==='orders')return sales.filter(sale=>sale.state==='open').length;
-  return sum(sales.filter(sale=>sale.state==='won').map(sale=>sale.cents));
+  if(key==='balance'||key==='due')return salesWorkspace.totals()[key];
+  const {start,end}=periodDates();
+  const first=dateKey(start),last=dateKey(end);
+  const period=salesWorkspace.records().filter(x=>x.day>=first&&x.day<=last);
+  return salesWorkspace.totals(period)[key==='revenue'?'income':key];
 }
-function metricText(key,value){return key==='revenue'?amountText(Math.round(value)):count.format(Math.round(value));}
+function metricText(key,value){return key==='clients'?count.format(Math.round(value)):amountText(Math.round(value));}
 function renderMetrics(){
   $('#metrics').innerHTML=overview.metrics.map((key,index)=>{
     const def=definitions[key];
@@ -132,7 +137,7 @@ function renderMetrics(){
 function renderSeries(){
   const view=overview;
   $('#chart-title').textContent=view.chart;
-  const label=series==='revenue'?'Montant des ventes gagnées':'Créations de fiches clients';
+  const label=series!=='clients'?definitions[series].label:'Créations de fiches clients';
   $('#chart-description').textContent=label+' sur la période sélectionnée';
   $('#series').innerHTML=view.series.map(key=>'<button type="button" data-series="'+key+'" aria-pressed="'+(key===series)+'">'+definitions[key].tab+'</button>').join('');
   $('#chart-legend').innerHTML='<span><i class="dot"></i>'+label+'</span><span><i class="dot" style="--dot:#71717a"></i>Moyenne par intervalle</span>';
@@ -155,7 +160,7 @@ function renderChart(){
   }
   const area=curve+'L'+right+' '+bottom+'H'+left+'Z';
   const formatTick=value=>{
-    const units=series==='revenue'?value/100:value;
+    const units=series!=='clients'?value/100:value;
     return units>=1000?count.format(units/1000)+' k':count.format(units);
   };
   const grid=Array.from({length:5},(_,i)=>{
@@ -198,9 +203,8 @@ function setGauge(value){
   $('#gauge-value').textContent=conversion().closed?count.format(Math.round(value))+' %':'—';
 }
 function conversion(){
-  const records=salesWorkspace.records();
-  const won=records.filter(sale=>sale.state==='won').length;
-  const closed=won+records.filter(sale=>sale.state==='lost').length;
+  const clients=clientWorkspace.records();
+  const won=sum(clients.map(x=>x.paid||0)),closed=sum(clients.map(x=>x.total||0));
   return {won,closed,value:closed?100*won/closed:0};
 }
 function animateStats(previous){
@@ -235,11 +239,11 @@ function renderGauge(){
   const view=overview;
   const {won,closed,value}=conversion();
   $('#gauge-title').textContent=view.gauge;
-  $('#gauge-description').textContent='Opportunités gagnées sur l’ensemble des dossiers clôturés';
-  $('#gauge-detail').textContent=closed?count.format(won)+' gagnée(s) sur '+count.format(closed):'Aucune opportunité clôturée';
+  $('#gauge-description').textContent='Part reçue sur le total des fiches clients';
+  $('#gauge-detail').textContent=closed?amountText(won)+' sur '+amountText(closed):'Aucune somme à recevoir';
   const badge=$('#gauge-status');
   badge.textContent='Toutes périodes';
-  $('#gauge').setAttribute('aria-label',view.gauge+' · '+(closed?count.format(Math.round(value))+' %':'aucune opportunité clôturée'));
+  $('#gauge').setAttribute('aria-label',view.gauge+' · '+(closed?count.format(Math.round(value))+' %':'aucune somme à recevoir'));
 }
 function renderMix(){
   $('#mix-title').textContent=overview.mix;
@@ -300,23 +304,17 @@ function combinedActivity(){
 }
 function renderCrmSummaries(){
   const clients=clientWorkspace.records();
-  const sales=salesWorkspace.records();
-  const clientRows=[['Actifs','active','#c6f432'],['Prospects','prospect','#5f9a10'],['Inactifs','inactive','#71717a']];
-  const salesRows=[['En cours','open','#84cc16'],['Gagnées','won','#c6f432'],['Perdues','lost','#71717a']];
-  for(const [selector,items,states,showMoney] of [
-    ['#overview-clients-summary',clients,clientRows,false],['#overview-sales-summary',sales,salesRows,true]
-  ]){
-    $(selector).innerHTML=states.map(([label,state,color])=>{
-      const records=items.filter(item=>item.state===state);
-      const total=showMoney?amountText(sum(records.map(item=>item.cents))):'';
-      return '<div class="sales-stage-line"><i class="dot" style="--dot:'+color+'" aria-hidden="true"></i><span>'+label+'</span><span class="sales-stage-count">'+count.format(records.length)+'</span>'+(total?'<strong>'+total+'</strong>':'')+'</div>';
-    }).join('');
+  const totals=salesWorkspace.totals();
+  function line(label,value,color){
+    return '<div class="sales-stage-line"><i class="dot" style="--dot:'+color+'"></i><span>'+label+'</span><strong>'+value+'</strong></div>';
   }
+  $('#overview-clients-summary').innerHTML=[['Actifs','active','#c6f432'],['Prospects','prospect','#5f9a10'],['Inactifs','inactive','#71717a']].map(([label,key,color])=>line(label,count.format(clients.filter(x=>x.state===key).length),color)).join('');
+  $('#overview-sales-summary').innerHTML=line('Encaissements',amountText(totals.income),'#c6f432')+line('Sorties',amountText(totals.expense),'#ffa19a')+line('Solde disponible',amountText(totals.balance),'#84cc16');
 }
 function renderSelectedDay(){
   const key=dateKey(selected);
   const clientActions=clientWorkspace.activity().filter(event=>event.day===key).length;
-  const sales=salesWorkspace.records().filter(sale=>sale.state==='won'&&sale.wonOn===key);
+  const sales=salesWorkspace.records().filter(sale=>sale.day===key);
   const movements=stockWorkspace.activity().filter(event=>event.day===key&&event.delta);
   const incoming=sum(movements.map(event=>Math.max(0,event.delta)));
   const outgoing=sum(movements.map(event=>Math.max(0,-event.delta)));
@@ -325,11 +323,13 @@ function renderSelectedDay(){
   $('#calendar-day-title').textContent=date;
   $('#calendar-client-count').textContent=count.format(clientActions);
   $('#calendar-won-count').textContent=count.format(sales.length);
-  $('#calendar-won-total').textContent=amountText(sum(sales.map(sale=>sale.cents)));
+  $('#calendar-won-total').textContent=amountText(sum(sales.map(sale=>sale.amount)));
+  const daily=salesWorkspace.totals(sales);
+  $('#daily-cash').textContent='Entrées '+amountText(daily.income)+' · Sorties '+amountText(daily.expense);
   $('#calendar-stock-moves').textContent=count.format(movements.length);
   $('#calendar-stock-delta').textContent='+'+count.format(incoming)+' / −'+count.format(outgoing)+' unités';
   const byClient=new Map();
-  for(const sale of sales)byClient.set(sale.client,(byClient.get(sale.client)||0)+sale.cents);
+  for(const sale of sales)if(sale.amount>0)byClient.set(sale.title,(byClient.get(sale.title)||0)+sale.amount);
   const entries=[...byClient].sort((a,b)=>b[1]-a[1]);
   renderCalendarChart($('#calendar-sales-chart'),entries);
   renderCalendarChart($('#calendar-preview-chart'),entries);
@@ -345,7 +345,7 @@ function renderCalendarChart(chart,entries){
   const height=222,left=48,right=width-12,top=24,bottom=168;
   svg.setAttribute('viewBox','0 0 '+width+' '+height);
   svg.setAttribute('role','group');
-  svg.setAttribute('aria-label','Montant des ventes gagnées par client, en euros');
+  svg.setAttribute('aria-label','Entrées par provenance');
   svg.style.minWidth=(entries.length>4?width:235)+'px';
   scroll.append(svg);
   chart.append(scroll);
@@ -371,8 +371,8 @@ function renderCalendarChart(chart,entries){
     draw('text',{x:left-6,y:position+3,fill:'#a1a1aa','font-size':10,'text-anchor':'end'},axisNumbers.format(step*tick/100));
   }
   draw('path',{d:'M'+left+' '+top+'V'+bottom+'H'+right,fill:'none',stroke:'#52525b','stroke-width':1.3});
-  draw('text',{x:4,y:13,fill:'#e4e8d8','font-size':10,'font-weight':700},'Montant (€)');
-  draw('text',{x:(left+right)/2,y:211,fill:'#e4e8d8','font-size':11,'font-weight':700,'text-anchor':'middle'},'Clients');
+  draw('text',{x:4,y:13,fill:'#e4e8d8','font-size':10,'font-weight':700},'Montant ('+money.resolvedOptions().currency+')');
+  draw('text',{x:(left+right)/2,y:211,fill:'#e4e8d8','font-size':11,'font-weight':700,'text-anchor':'middle'},'Provenance');
 
   entries.forEach(([name,cents],index)=>{
     const x=left+slot*(index+.5);
@@ -390,7 +390,7 @@ function renderCalendarChart(chart,entries){
   if(!entries.length){
     const empty=document.createElement('p');
     empty.className='calendar-empty';
-    empty.textContent='Aucune vente gagnée pour cette journée.';
+    empty.textContent='Aucune entrée pour cette journée.';
     chart.append(empty);
   }
 }
@@ -440,6 +440,7 @@ function showToday(){
   renderCalendar();
 }
 function refreshCrm(){
+  salesWorkspace.render();
   if(!activeProfile)return;
   renderCalendar();
   if(!pages.overview.hidden)updateDashboard();
@@ -591,7 +592,7 @@ function initializeClients(){
   const owed=client=>Math.max(0,(client.total||0)-(client.paid||0));
   const dayText=value=>dateLabel.format(new Date(String(value).length>10?value:value+'T12:00:00'));
   const nextInvoice=()=>{
-    const last=Math.max(0,...clients.map(client=>parseInt(String(client.invoiceNo||'').split('-').pop(),10)||0));
+    const last=Math.max(0,...[...clients,...activity].map(client=>parseInt(String(client.invoiceNo||'').split('-').pop(),10)||0));
     return 'FAC-'+new Date().getFullYear()+'-'+String(last+1).padStart(4,'0');
   };
   function convert(client,error=feedback){
@@ -616,9 +617,9 @@ function initializeClients(){
   function invoiceHtml(c){
     const total=c.total||0,paid=c.paid||0,left=owed(c),done=total>0&&left===0;
     const stamp=done?['paid','Payée']:paid?['partial','Paiement partiel']:['due','À payer'];
-    const payments=c.payments||[];
-    const initial=paid-payments.reduce((sum,p)=>sum+p.amount,0);
-    const lines=(initial>0?'<li><span>Versement hors historique</span><b class="num">'+amountText(initial)+'</b></li>':'')+payments.map(p=>'<li><span>'+dayText(p.at)+'</span><b class="num">'+amountText(p.amount)+'</b></li>').join('')||'<li class="muted">Aucun paiement enregistré.</li>';
+    const payments=paymentHistory(c);
+
+    const lines=payments.map(p=>'<li><span>'+(p.at?dayText(p.at):'Solde antérieur')+'</span><b class="num">'+amountText(p.amount)+'</b></li>').join('')||'<li class="muted">Aucun paiement enregistré.</li>';
     return '<header class="inv-head"><div class="inv-logo"><span class="brand-mark">'+icon('brand')+'</span><div><b>Noria</b><small>Academy</small></div></div><div class="inv-meta"><h2>Facture</h2><p>N° <strong>'+escapeHtml(c.invoiceNo)+'</strong></p><p>Date : '+dayText(c.invoiceDate||dateKey(new Date()))+'</p></div></header>'
       +'<div class="inv-stamp" data-state="'+stamp[0]+'">'+stamp[1]+'</div>'
       +'<section class="inv-parties"><div><small>Facturé à</small><strong>'+escapeHtml(c.name)+'</strong>'+[c.company,c.email,c.phone].filter(Boolean).map(value=>'<p>'+escapeHtml(value)+'</p>').join('')+'</div><div><small>Émetteur</small><strong>Noria Academy</strong><p>Service facturation</p></div></section>'
@@ -663,7 +664,7 @@ function initializeClients(){
   function pay(client,amount){
     const paid=Math.min(client.total,(client.paid||0)+amount);
     const done=paid>=client.total;
-    const next={...client,paid,payments:[...(client.payments||[]),{at:new Date().toISOString(),amount}],state:done&&client.state==='prospect'?'active':client.state};
+    const next={...client,paid,state:done&&client.state==='prospect'?'active':client.state};
     save('edit',next,done?'Facture réglée en totalité.':'Paiement de '+amountText(amount)+' enregistré.',$('#invoice-feedback'));
   }
   function printInvoice(){
@@ -684,8 +685,12 @@ function initializeClients(){
     window.addEventListener('afterprint',cleanup);
     window.print();
   }
+  function creditsChanged(prior,paid){
+    if(paid>=(prior.paid||0))return false;
+    return !window.confirm('Cette correction retirera '+amountText(prior.paid-paid)+' de la trésorerie. Confirmer ?');
+  }
   function updateRemaining(){
-    const left=Math.max(0,cents(form.elements.total.value)-cents(form.elements.paid.value));
+    const left=Math.max(0,cents(form.elements.total.value)-cents(form.elements.paid.value)-cents(form.elements.extra.value));
     $('#client-remaining').textContent=form.elements.total.value?'Reste à payer : '+amountText(left):'';
   }
   let storageKey='';
@@ -712,9 +717,18 @@ function initializeClients(){
         error.textContent='Cette fiche a déjà été supprimée.';
         return false;
       }
+      if(previous&&JSON.stringify(previous)!==JSON.stringify(clients.find(c=>c.id===id))){
+        error.textContent='Cette fiche a changé dans un autre onglet. Rouvrez-la avant de continuer.';return false;
+      }
+      if(record){
+        const delta=(record.paid||0)-(previous?.paid||0);
+        record.payments=previous?paymentHistory(previous):[];
+        if(delta)record.payments.push({amount:delta,at:new Date().toISOString(),day:dateKey(new Date()),name:record.name,category:record.category});
+      }
       const records=updateRecords(current.records,action,id,record);
       const subject=record??previous;
       const event=crmEvent('client',action,subject.name,states[subject.state].label);
+      if(action==='delete'){event.archivedPayments=clientMovements(previous);event.invoiceNo=previous.invoiceNo;}
       next=saveCrmData(storageKey,records,current.activity,event);
     }catch{
       error.textContent='Impossible d’enregistrer cette action dans le navigateur.';
@@ -832,7 +846,9 @@ function initializeClients(){
     form.elements.state.disabled=converting;
     form.querySelector('[type=submit]').textContent=converting?'Créer la facture':'Enregistrer';
     editing=client?.id??null;
+    form.dataset.snapshot=JSON.stringify(client||{});
     form.reset();
+    form.elements.extra.closest('.auth-field').hidden=!client;
     form.elements.name.setCustomValidity('');
     $('#client-form-feedback').textContent='';
     $('#client-dialog-title').textContent=converting?'Indiquez le montant à facturer':client?'Modifier le client':'Ajouter un client';
@@ -848,7 +864,7 @@ function initializeClients(){
   function openDeletion(client){
     removing=client.id;
     $('#client-delete-feedback').textContent='';
-    $('#client-delete-message').textContent='La fiche de '+client.name+' sera supprimée.';
+    $('#client-delete-message').textContent='La fiche de '+client.name+' sera supprimée. Ses versements resteront dans la trésorerie.';
     deletion.showModal();
   }
   function closeDialog(target){
@@ -858,6 +874,7 @@ function initializeClients(){
   $('#add-client').addEventListener('click',()=>openForm());
   form.elements.total.addEventListener('input',updateRemaining);
   form.elements.paid.addEventListener('input',updateRemaining);
+  form.elements.extra.addEventListener('input',updateRemaining);
   $('#invoice-print').addEventListener('click',printInvoice);
   $('#invoice-form').addEventListener('submit',event=>{
     event.preventDefault();
@@ -884,12 +901,13 @@ function initializeClients(){
       return;
     }
     const prior=clients.find(client=>client.id===editing)||{};
-    const total=cents(form.elements.total.value),paid=cents(form.elements.paid.value);
-    if(paid>total){$('#client-form-feedback').textContent='Le montant payé dépasse le montant total.';return;}
-    if(paid<(prior.payments||[]).reduce((sum,p)=>sum+p.amount,0)){
-      $('#client-form-feedback').textContent='Le montant payé est inférieur aux versements déjà enregistrés.';
+    if(editing&&form.dataset.snapshot!==JSON.stringify(prior)){
+      $('#client-form-feedback').textContent='Cette fiche a changé. Fermez-la et rouvrez-la avant de continuer.';
       return;
     }
+    const total=cents(form.elements.total.value),paid=cents(form.elements.paid.value)+cents(form.elements.extra.value);
+    if(paid>total){$('#client-form-feedback').textContent='Le montant payé dépasse le montant total.';return;}
+    if(creditsChanged(prior,paid))return;
     const record={...prior,id:editing??crypto.randomUUID(),...values,category:form.elements.category.value.trim(),total,paid};
     if(form.dataset.convert==='true'){
       if(convert(record,$('#client-form-feedback')))dialog.close();
@@ -915,6 +933,7 @@ function initializeClients(){
     catch{report('Les fiches enregistrées n’ont pas pu être lues.',true);}
   });
   return {
+    render,show(client){if(client.invoiceNo)openInvoice(client.id);else openForm(client);},
     names(){return [...new Set(clients.map(client=>client.name))];},
     records(){return clients;},
     activity(){return activity;},
@@ -945,208 +964,165 @@ function initializeClients(){
     }
   };
 }
+// Les sommes sont enregistrées en centimes. Les paiements restent dans la fiche
+// et sont conservés dans son événement de suppression si elle disparaît.
+function paymentHistory(client){
+  const list=client.payments||[];
+  const prior=(client.paid||0)-sum(list.map(p=>p.amount));
+  return prior?[{amount:prior,at:null},...list]:list;
+}
+function clientMovements(client){
+  return paymentHistory(client).map(p=>({
+    title:p.name||client.name,category:p.category??client.category,
+    note:client.invoiceNo||'Fiche client',clientId:client.id,
+    type:p.amount<0?'adjust':'client',amount:p.amount,at:p.at||'',
+    day:p.day||(p.at?dateKey(new Date(p.at)):'')
+  }));
+}
 function initializeSales(){
-  const states={
-    open:{label:'En cours',color:'#84cc16'},
-    won:{label:'Gagnée',color:'#c6f432'},
-    lost:{label:'Perdue',color:'#71717a'}
-  };
-  const percentage=new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:1});
-  const search=$('#sales-search');
-  const filter=$('#sales-filter');
-  const rows=$('#sales-rows');
-  const dialog=$('#sale-dialog');
-  const deletion=$('#sale-delete-dialog');
-  const form=$('#sale-form');
-  const feedback=$('#sales-feedback');
-  const add=$('#add-sale');
-  const matches=(sale,query)=>foldSearch(sale.title+' '+sale.client).includes(query);
-  let key='';
-  let sales=[];
-  let activity=[];
-  let editing=null;
-  let removing=null;
-
-  function read(){
-    return readCrmData(key,sale=>sale&&typeof sale.id==='string'&&
-      typeof sale.title==='string'&&typeof sale.client==='string'&&Object.hasOwn(states,sale.state)&&
-      Number.isSafeInteger(sale.cents)&&sale.cents>=0);
+  const unit=$('#cash-unit'),form=$('#sale-form'),dialog=$('#sale-dialog');
+  const search=$('#sales-search'),filter=$('#sales-filter'),month=$('#cash-month');
+  const feedback=$('#sales-feedback'),error=$('#sale-form-feedback');
+  const labels={client:'Versement',expense:'Dépense',income:'Recette',adjust:'Correction'};
+  let key='',unitKey='',manual=[],type='',reversed=null;
+  function records(){
+    return [...manual,...clientWorkspace.records().flatMap(clientMovements),
+      ...clientWorkspace.activity().flatMap(event=>event.archivedPayments||[])];
   }
-  function refresh(){
-    try{
-      const data=read();
-      sales=data.records;
-      activity=data.activity;
-    }
-    catch{feedback.textContent='Les opportunités enregistrées n’ont pas pu être lues.';}
-    render();
+  // Une annulation neutralise le mouvement d'origine, même après filtrage par date.
+  function effective(){
+    const items=records();
+    const undone=new Set(items.map(x=>x.reverses).filter(Boolean));
+    return items.filter(x=>!x.reverses&&!undone.has(x.id));
+  }
+  function totals(items=effective()){
+    const income=sum(items.map(x=>Math.max(0,x.amount)));
+    const expense=sum(items.map(x=>Math.max(0,-x.amount)));
+    const due=sum(clientWorkspace.records().map(x=>(x.total||0)-(x.paid||0)));
+    return {income,expense,balance:income-expense,due};
+  }
+  function read(){
+    const list=JSON.parse(localStorage.getItem(key)||'[]');
+    if(!Array.isArray(list)||!list.every(x=>x&&Number.isSafeInteger(x.amount)&&Object.hasOwn(labels,x.type)))throw Error('Journal invalide');
+    return list;
+  }
+  function applyUnit(){
+    const code=localStorage.getItem(unitKey)||'EUR';
+    unit.value=code;
+    money=new Intl.NumberFormat('fr-FR',{style:'currency',currency:code});
+    document.querySelectorAll('.cash-symbol').forEach(el=>el.textContent=code==='EUR'?'€':code);
   }
   function render(){
-    const totals=Object.fromEntries(Object.keys(states).map(state=>[state,{quantity:0,cents:0}]));
-    for(const sale of sales){
-      totals[sale.state].quantity++;
-      totals[sale.state].cents+=sale.cents;
-    }
-    $('#sales-open-value').textContent=amountText(totals.open.cents);
-    $('#sales-won-value').textContent=amountText(totals.won.cents);
-    $('#sales-open-count').textContent=count.format(totals.open.quantity);
-    const closed=totals.won.quantity+totals.lost.quantity;
-    $('#sales-conversion').textContent=closed?percentage.format(totals.won.quantity/closed):'—';
-    $('#sales-pipeline').innerHTML=Object.entries(states).map(([state,{label,color}])=>{
-      const {quantity,cents}=totals[state];
-      const width=sales.length?quantity/sales.length*100:0;
-      return '<div><div class="sales-stage-line"><i class="dot" aria-hidden="true" style="--dot:'+color+'"></i><span>'+label+'</span><span class="sales-stage-count">'+count.format(quantity)+'</span><strong>'+amountText(cents)+'</strong></div><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--bar:'+color+';--fill:'+width+'%;--delay:0ms"></div></div></div>';
-    }).join('');
-    renderRows();
-  }
-  function renderRows(){
-    const query=foldSearch(search.value);
-    const visible=sales.filter(sale=>(!filter.value||sale.state===filter.value)&&matches(sale,query));
-    rows.replaceChildren();
-    for(const sale of visible){
-      const row=rows.insertRow();
-      row.setAttribute('role','row');
-      const title=document.createElement('strong');
-      title.textContent=sale.title;
-      const client=document.createElement('small');
-      client.textContent=sale.client;
-      row.insertCell().append(title,client);
-      const amount=row.insertCell();
-      amount.className='sales-amount num';
-      amount.textContent=amountText(sale.cents);
-      const status=document.createElement('span');
-      status.className='client-pill sales-state';
-      status.dataset.state=sale.state;
-      status.textContent=states[sale.state].label;
-      row.insertCell().append(status);
-      const actions=document.createElement('div');
-      actions.className='client-row-actions';
-      const buttons=[
-        ['Modifier','client-action',()=>openForm(sale)],
-        ['Supprimer','client-action client-danger',()=>openDelete(sale)]
-      ];
-      for(const [label,className,action] of buttons){
-        const button=document.createElement('button');
-        button.type='button';
-        button.className=className;
-        button.textContent=label;
-        button.setAttribute('aria-label',label+' '+sale.title);
-        button.addEventListener('click',action);
-        actions.append(button);
-      }
-      row.insertCell().append(actions);
-      for(const cell of row.cells)cell.setAttribute('role','cell');
-    }
-    $('#sales-results').textContent=count.format(visible.length)+' / '+count.format(sales.length)+' opportunités';
-    const empty=$('#sales-empty');
-    empty.hidden=visible.length>0;
-    empty.textContent=sales.length?'Aucune opportunité ne correspond aux filtres.':'Ajoutez une première opportunité pour commencer.';
-  }
-  function openForm(sale=null){
-    editing=sale?.id??null;
-    form.reset();
-    $('#sale-form-feedback').textContent='';
-    $('#sale-dialog-title').textContent=sale?'Modifier l’opportunité':'Nouvelle opportunité';
-    $('#sale-client-options').replaceChildren(...clientWorkspace.names().map(name=>new Option(name,name)));
-    if(sale){
-      form.elements.title.value=sale.title;
-      form.elements.client.value=sale.client;
-      form.elements.amount.value=sale.cents/100;
-      form.elements.state.value=sale.state;
-    }
-    dialog.showModal();
-  }
-  function openDelete(sale){
-    removing=sale.id;
-    $('#sale-delete-message').textContent='L’opportunité « '+sale.title+' » sera supprimée.';
-    $('#sale-delete-feedback').textContent='';
-    deletion.showModal();
-  }
-  function commit(action,updated,target,error,message){
     if(!key)return;
+    const items=records(),values=totals();
+    for(const [k,v] of Object.entries(values))$('#cash-'+k).textContent=amountText(v);
+    $('#cash-balance').classList.toggle('negative',values.balance<0);
+    unit.disabled=!!items.length||clientWorkspace.records().some(x=>x.total);
+    $('#unit-note').textContent=unit.disabled?'Devise fixée pour cet espace. Les indicateurs couvrent tout l’historique.':'Choisissez la devise avant le premier montant. Aucun taux de change ne sera appliqué.';
+    renderRows(items);
+  }
+  function renderRows(items=records()){
+    const query=foldSearch(search.value);
+    const undone=new Set(items.map(x=>x.reverses).filter(Boolean));
+    const linkedClients=new Map(clientWorkspace.records().map(c=>[c.id,c]));
+    const visible=items.filter(x=>(!filter.value||x.type===filter.value)&&(!month.value||x.day.startsWith(month.value))&&foldSearch([x.title,x.note,x.category].join(' ')).includes(query))
+      .sort((a,b)=>b.day.localeCompare(a.day)||b.at.localeCompare(a.at));
+    const rows=$('#sales-rows');
+    rows.replaceChildren();
+    for(const x of visible){
+      const row=rows.insertRow();
+      const cell=(text,style='')=>{const td=row.insertCell();td.textContent=text;td.className=style;return td;};
+      cell(x.day?dateLabel.format(new Date(x.day+'T12:00:00')):'Date inconnue');
+      const detail=cell(x.title);
+      if(x.note){const note=document.createElement('small');note.textContent=x.note;detail.append(note);}
+      cell(x.category||'—');
+      cell(labels[x.type]+(undone.has(x.id)?' · annulée':''));
+      cell((x.amount>0?'+':'')+amountText(x.amount),x.amount>0?'num cash-in':'num cash-out');
+      const action=cell('');
+      const linked=linkedClients.get(x.clientId);
+      if(linked||(x.id&&!x.reverses&&!undone.has(x.id))){
+        const button=document.createElement('button');
+        button.className='client-action';
+        button.textContent=linked?(linked.invoiceNo?'Facture':'Fiche'):'Annuler';
+        button.onclick=()=>linked?clientWorkspace.show(linked):openForm('adjust',x);
+        action.append(button);
+      }else action.textContent=x.clientId?'Fiche supprimée':'—';
+    }
+    $('#sales-empty').hidden=!!visible.length;
+    $('#sales-results').textContent=visible.length+' / '+items.length+' mouvements · Solde de la sélection '+amountText(totals(visible.filter(x=>!x.reverses&&!undone.has(x.id))).balance);
+  }
+  function reset(){search.value=filter.value=month.value='';renderRows();}
+  function preview(){
+    const delta=reversed?-reversed.amount:(type==='expense'?-1:1)*Math.round((form.elements.amount.valueAsNumber||0)*100);
+    $('#cash-preview').textContent='Solde après opération  '+amountText(totals().balance+delta);
+  }
+  function openForm(kind,original=null){
+    type=kind;reversed=original;form.reset();error.textContent='';
+    const f=form.elements;
+    $('#sale-dialog-title').textContent=original?'Annuler ce mouvement ?':kind==='expense'?'Ajouter une dépense':'Ajouter une recette';
+    $('#cash-help').textContent=original?'Une écriture inverse sera ajoutée au journal. L’original restera visible.':kind==='expense'?'Indiquez le montant total effectivement réglé.':'Pour un versement client, utilisez sa fiche ou sa facture. Saisissez ici les autres entrées ou le solde initial.';
+    f.title.placeholder=kind==='expense'?'Achat de matériel':'Cotisation, don, solde initial…';
+    f.day.max=f.day.value=dateKey(new Date());
+    for(const name of ['title','amount','day','category'])f[name].readOnly=!!original;
+    if(original){
+      f.title.value='Annulation · '+original.title;
+      f.category.value=original.category;
+      f.amount.value=(Math.abs(original.amount)/100).toFixed(2);
+    }
+    $('#cash-options').replaceChildren(...[...new Set([...(kind==='expense'?['Matériel','Transport','Loyer','Fournitures']:['Solde initial','Cotisation','Don']),...records().map(x=>x.category).filter(Boolean)])].map(x=>new Option(x,x)));
+    preview();dialog.showModal();
+  }
+  form.elements.amount.oninput=preview;
+  $('#add-sale').onclick=()=>openForm('expense');
+  $('#add-income').onclick=()=>openForm('income');
+  $('#cash-close').onclick=()=>dialog.close();
+  $('#cash-reset').onclick=reset;
+  for(const field of [search,filter,month])field.oninput=()=>renderRows();
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const f=form.elements,title=f.title.value.trim(),category=f.category.value.trim();
+    if(!title||!category){error.textContent='Complétez le libellé et la catégorie.';return;}
+    const amount=reversed?-reversed.amount:(type==='expense'?-1:1)*Math.round(f.amount.valueAsNumber*100);
     try{
       const current=read();
-      const id=updated?.id??removing;
-      const previous=current.records.find(sale=>sale.id===id);
-      if(action!=='add'&&!previous){
-        error.textContent='Cette opportunité a déjà été supprimée.';
-        return;
-      }
-      const subject=updated??previous;
-      const event=crmEvent('sale',action,subject.title,subject.client+' · '+states[subject.state].label+' · '+amountText(subject.cents));
-      if(updated?.state==='won'){
-        updated.wonOn=previous?.state==='won'?previous.wonOn:event.day;
-      }
-      const records=updateRecords(current.records,action,id,updated);
-      const next=saveCrmData(key,records,current.activity,event);
-      sales=next.records;
-      activity=next.activity;
-    }catch{
-      error.textContent='Impossible d’enregistrer cette action dans le navigateur.';
-      return;
-    }
-    if(updated){
-      if(filter.value&&updated.state!==filter.value)filter.value='';
-      if(!matches(updated,foldSearch(search.value)))search.value='';
-    }
-    target.close();
-    render();
-    refreshCrm();
-    feedback.textContent=message;
-    add.focus({preventScroll:true});
+      if(reversed&&current.some(x=>x.reverses===reversed.id)){error.textContent='Ce mouvement a déjà été annulé.';return;}
+      const entry={id:crypto.randomUUID(),type,title,category,note:f.note.value.trim(),amount,
+        day:f.day.value,at:new Date().toISOString(),reverses:reversed?.id};
+      const next=[entry,...current];
+      localStorage.setItem(key,JSON.stringify(next));
+      manual=next;
+    }catch{error.textContent='Enregistrement impossible. Le solde reste inchangé.';return;}
+    dialog.close();reset();refreshCrm();feedback.textContent='Mouvement enregistré · '+amountText(amount);
+  };
+  unit.onchange=()=>{
+    try{localStorage.setItem(unitKey,unit.value);applyUnit();clientWorkspace.render();refreshCrm();}
+    catch{feedback.textContent='Impossible de changer la devise.';}
+  };
+  function load(){
+    try{manual=read();applyUnit();render();}
+    catch{feedback.textContent='Journal illisible. Vérifiez le stockage du navigateur.';}
   }
-  add.addEventListener('click',()=>openForm());
-  search.addEventListener('input',renderRows);
-  filter.addEventListener('change',renderRows);
-  document.querySelectorAll('[data-sale-close]').forEach(button=>{
-    button.addEventListener('click',()=>button.closest('dialog').close());
+  window.addEventListener('storage',e=>{
+    if(key&&(e.key===key||e.key===unitKey)){load();clientWorkspace.render();refreshCrm();}
   });
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const error=$('#sale-form-feedback');
-    const title=form.elements.title.value.trim();
-    const client=form.elements.client.value.trim();
-    if(!title||!client){
-      error.textContent='Saisissez le nom de l’opportunité et le client.';
-      (title?form.elements.client:form.elements.title).focus();
-      return;
-    }
-    const sale={id:editing??crypto.randomUUID(),title,client,
-      cents:Math.round(form.elements.amount.valueAsNumber*100),state:form.elements.state.value};
-    commit(editing?'edit':'add',sale,dialog,error,editing?'Opportunité modifiée.':'Opportunité ajoutée.');
-  });
-  $('#sale-delete-form').addEventListener('submit',event=>{
-    event.preventDefault();
-    commit('delete',null,deletion,$('#sale-delete-feedback'),'Opportunité supprimée.');
-  });
-  window.addEventListener('storage',event=>{
-    if(key&&event.key===key){
-      refresh();
-      refreshCrm();
-    }
-  });
-  return {
-    records(){return sales;},
-    activity(){return activity;},
+  return {records:effective,totals,render,
+    activity:()=>records().filter(x=>x.day),
     open(email){
-      key=crmStorageKey('sales',email);
-      sales=[];
-      activity=[];
-      search.value=filter.value='';
-      feedback.textContent='';
-      refresh();
+      key=crmStorageKey('cash',email);unitKey=crmStorageKey('currency',email);
+      manual=[];feedback.textContent='';reset();load();clientWorkspace.render();
+      const archive=$('#legacy-sales'),list=archive.querySelector('ul');
+      archive.hidden=true;list.replaceChildren();
+      try{
+        const old=readCrmData(crmStorageKey('sales',email),s=>s&&Number.isSafeInteger(s.cents));
+        for(const s of old.records){
+          const li=document.createElement('li');
+          li.textContent=[s.title,s.client,({won:'Gagnée',lost:'Perdue',open:'En cours'})[s.state],(s.cents/100).toFixed(2)+' €',s.wonOn].filter(Boolean).join(' · ');
+          list.append(li);
+        }
+        archive.hidden=!old.records.length;
+      }catch{feedback.textContent='Anciennes opportunités illisibles.';}
     },
-    close(){
-      key='';
-      sales=[];
-      activity=[];
-      editing=removing=null;
-      if(dialog.open)dialog.close();
-      if(deletion.open)deletion.close();
-      form.reset();
-      render();
-      feedback.textContent='';
-    }
+    close(){key=unitKey='';manual=[];dialog.close();form.reset();reversed=null;$('#sales-rows').replaceChildren();}
   };
 }
 function initializeStock(){

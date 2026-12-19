@@ -90,7 +90,7 @@
   <nav aria-label="Pilotage">
     <p class="side-heading">Pilotage</p>
     <a class="nav-item" href="#overview" data-view="overview" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span class="side-text">Vue d’ensemble</span></a>
-    <a class="nav-item" href="#sales" data-view="sales"><svg class="ico" aria-hidden="true"><use href="#i-sales"/></svg><span class="side-text">Ventes</span></a>
+    <a class="nav-item" href="#sales" data-view="sales"><svg class="ico" aria-hidden="true"><use href="#i-sales"/></svg><span class="side-text">Trésorerie</span></a>
     <a class="nav-item" href="#clients" data-view="clients"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span class="side-text">Clients</span></a>
     <a class="nav-item" href="#invoices" data-view="invoices"><svg class="ico" aria-hidden="true"><use href="#i-invoice"/></svg><span class="side-text">Factures</span></a>
     <a class="nav-item" href="#stock" data-view="stock"><svg class="ico" aria-hidden="true"><use href="#i-stock"/></svg><span class="side-text">Stocks</span></a>
@@ -126,7 +126,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span id="hero-label">Pilotage</span></div>
         <h1 id="hero-title">Bonjour, Mohammed.</h1>
-        <p id="hero-description">Suivez vos ventes, vos nouveaux clients et vos stocks.</p>
+        <p id="hero-description">Suivez votre trésorerie, vos nouveaux clients et vos stocks.</p>
         <span class="hero-period"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span id="date-range"></span></span>
       </div>
     </section>
@@ -147,7 +147,7 @@
             <path id="gauge-arc" d="M27 137a123 120 0 0 1 246 0" pathLength="100" fill="none" stroke="url(#gauge-color)" stroke-width="19" stroke-linecap="round" stroke-dasharray="0 100"/>
             <circle id="gauge-marker" cx="27" cy="137" r="5" fill="#c6f432" stroke="#0a0a0b" stroke-width="1"/>
           </svg>
-          <div class="gauge-center"><div class="gauge-value num" id="gauge-value">—</div><small>des opportunités clôturées</small></div>
+          <div class="gauge-center"><div class="gauge-value num" id="gauge-value">—</div><small>des montants clients reçus</small></div>
           <div class="gauge-scale"><span>0 %</span><span>50 %</span><span>100 %</span></div>
         </div>
         <div class="gauge-foot"><span id="gauge-detail"></span><span class="gauge-status" id="gauge-status"></span></div>
@@ -155,7 +155,7 @@
     </div>
     <div class="row crm-summary" aria-label="Détail des espaces">
       <section class="client-list card" aria-labelledby="overview-sales-title">
-        <div class="card-head"><h2 id="overview-sales-title">Ventes</h2><a class="crm-summary-link" href="#sales">Ouvrir Ventes →</a></div>
+        <div class="card-head"><h2 id="overview-sales-title">Trésorerie</h2><a class="crm-summary-link" href="#sales">Ouvrir Trésorerie →</a></div>
         <div id="overview-sales-summary"></div>
       </section>
       <section class="client-list card" aria-labelledby="overview-clients-title">
@@ -165,42 +165,40 @@
     </div>
     <div class="row lower intro">
       <section class="card calendar-card" aria-labelledby="calendar-title">
-        <div class="card-head"><div><h2 id="calendar-title">Calendrier</h2><p>Activité des clients et des ventes</p></div><div class="month-nav"><button type="button" class="icon-btn" id="prev-month" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="month-label" id="calendar-month" aria-live="polite"></span><button type="button" class="icon-btn" id="next-month" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
-        <div class="calendar-layout"><div id="calendar-grid" class="calendar-grid" role="group" aria-labelledby="calendar-month"></div><div class="agenda"><h3>Ventes par client</h3><p id="calendar-preview-day"></p><div id="calendar-preview-chart" class="calendar-chart" aria-live="polite"></div></div></div>
+        <div class="card-head"><div><h2 id="calendar-title">Calendrier</h2><p>Activité des clients et de la trésorerie</p></div><div class="month-nav"><button type="button" class="icon-btn" id="prev-month" aria-label="Mois précédent"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="month-label" id="calendar-month" aria-live="polite"></span><button type="button" class="icon-btn" id="next-month" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
+        <div class="calendar-layout"><div id="calendar-grid" class="calendar-grid" role="group" aria-labelledby="calendar-month"></div><div class="agenda"><h3>Entrées par provenance</h3><p id="calendar-preview-day"></p><div id="calendar-preview-chart" class="calendar-chart" aria-live="polite"></div></div></div>
       </section>
       <section class="card mix-card" aria-labelledby="mix-title"><div class="card-head"><div><h2 id="mix-title"></h2><p id="mix-description"></p></div><div class="stock-mix-header"><a class="crm-summary-link" href="#stock">Ouvrir Stocks →</a><span class="glyph" id="mix-icon"></span></div></div><div class="mix-rows" id="mix"></div><div class="mix-foot" id="mix-total"></div></section>
     </div>
     <p id="update-status" class="visually-hidden" role="status"></p>
     </div>
     <section id="page-sales" class="clients-page" aria-labelledby="sales-title" hidden>
+
       <header class="clients-header card">
-        <div><h1 id="sales-title" tabindex="-1">Ventes</h1><p>Suivez vos opportunités et les ventes conclues.</p></div>
-        <button id="add-sale" class="client-primary" type="button"><span aria-hidden="true">＋</span> Nouvelle opportunité</button>
+        <div><h1 id="sales-title" tabindex="-1">Trésorerie</h1><p>Les versements des clients sont ajoutés automatiquement.</p></div>
+        <div class="cash-tools"><button id="add-income" class="client-action">＋ Recette</button><button id="add-sale" class="client-primary">＋ Ajouter une dépense</button></div>
       </header>
-      <div class="clients-dashboard">
-        <div class="client-kpis" aria-label="Indicateurs des ventes">
-          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Valeur en cours</h2><p id="sales-open-value" class="metric-value num">0 €</p></article>
-          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Montant gagné</h2><p id="sales-won-value" class="metric-value num">0 €</p></article>
-          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Opportunités ouvertes</h2><p id="sales-open-count" class="metric-value num">0</p></article>
-          <article class="client-kpi sales-kpi card"><h2 class="metric-head">Taux de conversion</h2><p id="sales-conversion" class="metric-value num">—</p><p class="client-feedback">Parmi les opportunités clôturées</p></article>
-        </div>
-        <section class="client-distribution card" aria-labelledby="sales-pipeline-title">
-          <div class="card-head"><div><h2 id="sales-pipeline-title">Pipeline commercial</h2><p>Nombre et valeur des opportunités par statut</p></div><span class="glyph"><svg class="ico" aria-hidden="true"><use href="#i-sales"/></svg></span></div>
-          <div id="sales-pipeline" class="sales-pipeline"></div>
-        </section>
+      <div class="cash-grid">
+        <article class="card client-kpi sales-kpi"><h2 class="metric-head">Solde disponible</h2><p class="metric-value num" id="cash-balance"></p><small>Entrées moins sorties</small></article><article class="card client-kpi sales-kpi"><h2 class="metric-head">Encaissements</h2><p class="metric-value num" id="cash-income"></p><small>Clients et autres recettes</small></article><article class="card client-kpi sales-kpi"><h2 class="metric-head">Sorties</h2><p class="metric-value num" id="cash-expense"></p><small>Dépenses et corrections</small></article><article class="card client-kpi sales-kpi"><h2 class="metric-head">Reste à recevoir</h2><p class="metric-value num" id="cash-due"></p><small>Hors solde disponible</small></article>
       </div>
-      <section class="client-list card" aria-labelledby="sales-list-title">
-        <div class="card-head"><div><h2 id="sales-list-title">Opportunités</h2><p id="sales-results"></p></div></div>
-        <div class="client-tools">
-          <label class="auth-input"><input id="sales-search" type="search" aria-label="Rechercher une opportunité" placeholder="Rechercher par nom ou client"></label>
-          <select id="sales-filter" class="select" aria-label="Filtrer les opportunités"><option value="">Tous les statuts</option><option value="open">En cours</option><option value="won">Gagnées</option><option value="lost">Perdues</option></select>
+      <section class="client-list card">
+        <div class="card-head"><div><h2>Historique des mouvements</h2><p id="sales-results"></p></div>
+          <label>Devise <select class="select" id="cash-unit"><option>EUR</option><option>MAD</option><option>USD</option><option>CAD</option><option>GBP</option><option>CHF</option></select></label>
         </div>
-        <div class="client-table-wrap" tabindex="0" role="region" aria-label="Liste des opportunités">
-          <table class="client-table" role="table"><thead><tr><th scope="col">Opportunité / client</th><th scope="col">Montant</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead><tbody id="sales-rows" role="rowgroup"></tbody></table>
+        <p id="unit-note" class="client-hint"></p>
+        <div class="cash-tools">
+          <label class="auth-input"><input id="sales-search" type="search" aria-label="Rechercher" placeholder="Client, catégorie, achat, facture…"></label>
+          <select class="select" id="sales-filter" aria-label="Nature du mouvement"><option value="">Tous les mouvements</option><option value="client">Versements clients</option><option value="income">Autres recettes</option><option value="expense">Dépenses</option><option value="adjust">Corrections</option></select>
+          <label>Mois <input id="cash-month" type="month" class="select"></label>
+          <button id="cash-reset" class="client-action">Réinitialiser</button>
         </div>
-        <p id="sales-empty" class="client-empty" hidden></p>
+        <div class="client-table-wrap" tabindex="0" aria-label="Journal de trésorerie">
+          <table class="client-table"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Nature</th><th>Montant</th><th>Action</th></tr></thead><tbody id="sales-rows"></tbody></table>
+        </div>
+        <p id="sales-empty" class="client-empty" hidden>Aucun mouvement à afficher.</p>
         <p id="sales-feedback" class="client-feedback" role="status"></p>
       </section>
+      <details class="card client-list" id="legacy-sales" hidden><summary>Anciennes opportunités · hors solde</summary><p>Ces dossiers ne prouvent pas un encaissement. Vérifiez les versements avant de les reporter.</p><ul></ul></details>
     </section>
     <section id="page-clients" class="clients-page" aria-labelledby="clients-title" hidden>
       <header class="clients-header card">
@@ -240,7 +238,7 @@
         <aside class="card invoice-side" aria-label="Liste des factures"><div class="card-head"><div><h2>Toutes les factures</h2></div></div><div id="invoice-list" class="invoice-list"></div></aside>
         <div class="invoice-main">
           <form id="invoice-form" class="card invoice-tools">
-            <div class="auth-field"><label for="invoice-amount">Montant reçu (€)</label><div class="auth-input"><input id="invoice-amount" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+            <div class="auth-field"><label for="invoice-amount">Montant reçu (<span class="cash-symbol">€</span>)</label><div class="auth-input"><input id="invoice-amount" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
             <button id="invoice-pay" class="client-primary" type="submit">Valider le paiement</button>
             <button id="invoice-print" class="client-action invoice-print" type="button">Imprimer la facture</button>
           </form>
@@ -281,7 +279,7 @@
     </section>
     <section id="page-calendar" class="clients-page" aria-labelledby="calendar-page-title" hidden>
       <header class="clients-header card">
-        <div><h1 id="calendar-page-title" tabindex="-1">Calendrier</h1><p>Choisis un jour pour voir les actions et les ventes par client.</p></div>
+        <div><h1 id="calendar-page-title" tabindex="-1">Calendrier</h1><p>Choisis un jour pour voir les actions et les mouvements de trésorerie.</p></div>
         <button id="calendar-today" class="client-action" type="button">Aujourd’hui</button>
       </header>
       <div class="calendar-workspace">
@@ -296,11 +294,11 @@
           <div class="card-head"><h2 id="calendar-day-title"></h2></div>
           <div class="calendar-day-stats" aria-live="polite">
             <div><small>Actions clients</small><strong id="calendar-client-count">0</strong></div>
-            <div><small>Ventes gagnées</small><strong id="calendar-won-count">0</strong></div>
-            <div><small>Montant gagné</small><strong id="calendar-won-total">0 €</strong></div>
+            <div><small>Mouvements</small><strong id="calendar-won-count">0</strong></div>
+            <div><small>Solde du jour</small><strong id="calendar-won-total">0 €</strong></div>
             <div><small>Mouvements de stock</small><strong id="calendar-stock-moves">0</strong><small id="calendar-stock-delta"></small></div>
           </div>
-          <div><div class="card-head"><h2>Ventes gagnées par client</h2></div><div id="calendar-sales-chart" class="calendar-chart" aria-live="polite"></div></div>
+          <div><p id="daily-cash" class="client-hint"></p><div class="card-head"><h2>Entrées par provenance</h2></div><div id="calendar-sales-chart" class="calendar-chart" aria-live="polite"></div></div>
         </section>
       </div>
     </section>
@@ -314,8 +312,8 @@
     <div class="auth-field"><label for="client-email">E-mail <small>facultatif</small></label><div class="auth-input"><input id="client-email" name="email" type="email" maxlength="254"></div></div>
     <div class="auth-field"><label for="client-phone">Téléphone <small>facultatif</small></label><div class="auth-input"><input id="client-phone" name="phone" type="tel" maxlength="40"></div></div>
     <div class="auth-field"><label for="client-category">Catégorie <small>facultatif</small></label><div class="auth-input"><input id="client-category" name="category" list="client-category-options" maxlength="60" placeholder="Formation, Coaching…"></div><datalist id="client-category-options"><option value="Formation"><option value="Coaching"><option value="Conseil"><option value="Événement"><option value="Abonnement"></datalist></div>
-    <div class="client-form-money"><div class="auth-field"><label for="client-amount">Montant total (€)</label><div class="auth-input"><input id="client-amount" name="total" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div></div><div class="auth-field"><label for="client-paid">Montant payé (€)</label><div class="auth-input"><input id="client-paid" name="paid" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div></div></div>
-    <p id="client-remaining" class="client-remaining" aria-live="polite"></p>
+    <div class="client-form-money"><div class="auth-field"><label for="client-amount">Montant total (<span class="cash-symbol">€</span>)</label><div class="auth-input"><input id="client-amount" name="total" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div></div><div class="auth-field"><label for="client-paid">Cumul payé (<span class="cash-symbol">€</span>)</label><div class="auth-input"><input id="client-paid" name="paid" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div></div></div>
+    <div class="auth-field"><label for="client-extra">Ajouter un versement (<span class="cash-symbol">€</span>)</label><div class="auth-input"><input id="client-extra" name="extra" type="number" min="0" step="0.01" max="999999999" placeholder="0,00"></div></div><p id="client-remaining" class="client-remaining" aria-live="polite"></p>
     <div class="auth-field"><label for="client-state">Statut</label><select id="client-state" name="state" class="select client-form-select"><option value="prospect">Prospect</option><option value="active">Actif</option><option value="inactive">Inactif</option></select></div>
     <p id="client-form-feedback" class="auth-error" role="alert"></p>
     <div class="client-dialog-actions"><button type="button" class="client-action" data-client-close>Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
@@ -330,22 +328,18 @@
   </form>
 </dialog>
 <dialog id="sale-dialog" class="auth-dialog" aria-labelledby="sale-dialog-title">
-  <div class="card-head"><h2 id="sale-dialog-title">Nouvelle opportunité</h2></div>
+  <h2 id="sale-dialog-title">Ajouter une dépense</h2>
   <form id="sale-form">
-    <div class="auth-field"><label for="sale-title">Nom de l’opportunité</label><div class="auth-input"><input id="sale-title" name="title" maxlength="100" required autofocus></div></div>
-    <div class="auth-field"><label for="sale-client">Client</label><div class="auth-input"><input id="sale-client" name="client" list="sale-client-options" maxlength="100" required></div><datalist id="sale-client-options"></datalist></div>
-    <div class="auth-field"><label for="sale-amount">Montant (€)</label><div class="auth-input"><input id="sale-amount" name="amount" type="number" min="0" max="999999999" step="0.01" required></div></div>
-    <div class="auth-field"><label for="sale-state">Statut</label><select id="sale-state" name="state" class="select client-form-select"><option value="open">En cours</option><option value="won">Gagnée</option><option value="lost">Perdue</option></select></div>
+    <p id="cash-help" class="client-hint"></p>
+    <div class="auth-field"><label for="sale-title">Libellé</label><div class="auth-input"><input id="sale-title" name="title" maxlength="120" required autofocus></div></div>
+    <div class="auth-field"><label for="sale-category">Catégorie</label><div class="auth-input"><input id="sale-category" name="category" list="cash-options" maxlength="80" required></div></div>
+    <datalist id="cash-options"></datalist>
+    <div class="auth-field"><label for="sale-day">Date de règlement</label><div class="auth-input"><input id="sale-day" name="day" type="date" required></div></div>
+    <div class="auth-field"><label for="sale-amount">Montant (<span class="cash-symbol">€</span>)</label><div class="auth-input"><input id="sale-amount" name="amount" type="number" step="0.01" min="0.01" max="999999999" required></div></div>
+    <div class="auth-field"><label for="sale-note">Détail, quantités ou référence (facultatif)</label><div class="auth-input"><input id="sale-note" name="note" maxlength="300" placeholder="10 ciseaux, 1 séchoir…"></div></div>
+    <p id="cash-preview" class="client-remaining" aria-live="polite"></p>
     <p id="sale-form-feedback" class="auth-error" role="alert"></p>
-    <div class="client-dialog-actions"><button type="button" class="client-action" data-sale-close>Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
-  </form>
-</dialog>
-<dialog id="sale-delete-dialog" class="auth-dialog" aria-labelledby="sale-delete-title" aria-describedby="sale-delete-message">
-  <div class="card-head"><h2 id="sale-delete-title">Supprimer l’opportunité ?</h2></div>
-  <p id="sale-delete-message" class="auth-intro"></p>
-  <p id="sale-delete-feedback" class="auth-error" role="alert"></p>
-  <form id="sale-delete-form" class="client-dialog-actions">
-    <button type="button" class="client-action" data-sale-close autofocus>Annuler</button><button type="submit" class="client-primary client-delete">Supprimer</button>
+    <div class="client-dialog-actions"><button type="button" class="client-action" id="cash-close">Annuler</button><button type="submit" class="client-primary">Enregistrer</button></div>
   </form>
 </dialog>
 <dialog id="stock-dialog" class="auth-dialog" aria-labelledby="stock-dialog-title">
