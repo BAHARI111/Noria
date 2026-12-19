@@ -9,9 +9,9 @@ const weekdayLabel = new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeri
 const monthLabel = new Intl.DateTimeFormat('fr-FR',{month:'short',year:'numeric'});
 const periodControl = $('#period');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const colors = ['#c6f432','#0a0a0b','#84cc16','#52525b'];
-const tints = ['#ecfccb','#e9e9e5','#f3fdc4','#e4e4df'];
-const iconBackgrounds = ['#0a0a0b','#c6f432','#0a0a0b','#e4f9a0'];
+const colors = ['#c6f432','#c6f432','#c6f432','#c6f432'];
+const tints = ['#c6f432','#c6f432','#c6f432','#c6f432'];
+const iconBackgrounds = ['#c6f432','#c6f432','#c6f432','#c6f432'];
 
 const definitions = {
   revenue:{label:'Montant gagné',tab:'Ventes',icon:'sales',caption:'Total des ventes gagnées'},
@@ -135,7 +135,7 @@ function renderSeries(){
   const label=series==='revenue'?'Montant des ventes gagnées':'Créations de fiches clients';
   $('#chart-description').textContent=label+' sur la période sélectionnée';
   $('#series').innerHTML=view.series.map(key=>'<button type="button" data-series="'+key+'" aria-pressed="'+(key===series)+'">'+definitions[key].tab+'</button>').join('');
-  $('#chart-legend').innerHTML='<span><i class="dot"></i>'+label+'</span><span><i class="dot" style="--dot:#b8b8bf"></i>Moyenne par intervalle</span>';
+  $('#chart-legend').innerHTML='<span><i class="dot"></i>'+label+'</span><span><i class="dot" style="--dot:#c6f432"></i>Moyenne par intervalle</span>';
 }
 function renderChart(){
   const svg=$('#chart');
@@ -160,18 +160,18 @@ function renderChart(){
   };
   const grid=Array.from({length:5},(_,i)=>{
     const py=y(step*i);
-    return '<path d="M'+left+' '+py+'H'+right+'" stroke="#e6e6e1" stroke-dasharray="3 4"/><text x="'+(left-6)+'" y="'+(py+3)+'" text-anchor="end">'+formatTick(step*i)+'</text>';
+    return '<path d="M'+left+' '+py+'H'+right+'" stroke="#c6f432" stroke-dasharray="3 4"/><text x="'+(left-6)+'" y="'+(py+3)+'" text-anchor="end">'+formatTick(step*i)+'</text>';
   }).join('');
   const ticks=labels.map((label,i)=>'<text x="'+x(i)+'" y="'+(height-5)+'" text-anchor="'+(i===0?'start':i===labels.length-1?'end':'middle')+'">'+label+'</text>').join('');
   const average=y(sum(values)/values.length);
   svg.setAttribute('viewBox','0 0 '+width+' '+height);
-  svg.innerHTML='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#a3e635" stop-opacity=".49"/><stop offset="1" stop-color="#ecfccb" stop-opacity=".08"/></linearGradient><linearGradient id="line"><stop stop-color="#0a0a0b"/><stop offset=".67" stop-color="#65a30d"/><stop offset="1" stop-color="#c6f432"/></linearGradient></defs><g fill="#5b5b62" font-size="9">'+grid+ticks+'</g><path class="chart-fill" d="'+area+'" fill="url(#fill)"/><path d="M'+left+' '+average+'H'+right+'" stroke="#9a9aa2" stroke-width="1.15" stroke-dasharray="4 5"/><path class="chart-line" pathLength="1" d="'+curve+'" fill="none" stroke="url(#line)" stroke-width="3" stroke-linecap="round"/>';
+  svg.innerHTML='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#c6f432" stop-opacity=".49"/><stop offset="1" stop-color="#c6f432" stop-opacity=".08"/></linearGradient><linearGradient id="line"><stop stop-color="#c6f432"/><stop offset=".67" stop-color="#c6f432"/><stop offset="1" stop-color="#c6f432"/></linearGradient></defs><g fill="#c6f432" font-size="9">'+grid+ticks+'</g><path class="chart-fill" d="'+area+'" fill="url(#fill)"/><path d="M'+left+' '+average+'H'+right+'" stroke="#c6f432" stroke-width="1.15" stroke-dasharray="4 5"/><path class="chart-line" pathLength="1" d="'+curve+'" fill="none" stroke="url(#line)" stroke-width="3" stroke-linecap="round"/>';
   const tip=$('#chart-tip');
   tip.hidden=true;
   points.forEach(([px,py],index)=>{
     const marker=document.createElementNS('http://www.w3.org/2000/svg','circle');
     const label=labels[index]+' · '+metricText(series,values[index]);
-    for (const [key,val] of Object.entries({cx:px,cy:py,r:4.5,fill:'#c6f432',stroke:'#0a0a0b','stroke-width':2,tabindex:0,'aria-label':label})) marker.setAttribute(key,val);
+    for (const [key,val] of Object.entries({cx:px,cy:py,r:4.5,fill:'#c6f432',stroke:'#000000','stroke-width':2,tabindex:0,'aria-label':label})) marker.setAttribute(key,val);
     function show(){
       tip.textContent=label;
       tip.hidden=false;
@@ -301,8 +301,8 @@ function combinedActivity(){
 function renderCrmSummaries(){
   const clients=clientWorkspace.records();
   const sales=salesWorkspace.records();
-  const clientRows=[['Actifs','active','#84cc16'],['Prospects','prospect','#0a0a0b'],['Inactifs','inactive','#9a9aa2']];
-  const salesRows=[['En cours','open','#0a0a0b'],['Gagnées','won','#84cc16'],['Perdues','lost','#71717a']];
+  const clientRows=[['Actifs','active','#c6f432'],['Prospects','prospect','#c6f432'],['Inactifs','inactive','#c6f432']];
+  const salesRows=[['En cours','open','#c6f432'],['Gagnées','won','#c6f432'],['Perdues','lost','#c6f432']];
   for(const [selector,items,states,showMoney] of [
     ['#overview-clients-summary',clients,clientRows,false],['#overview-sales-summary',sales,salesRows,true]
   ]){
@@ -367,12 +367,12 @@ function renderCalendarChart(chart,entries){
   }
   for(let tick=0;tick<=4;tick++){
     const position=y(step*tick);
-    draw('line',{x1:left,x2:right,y1:position,y2:position,stroke:'#e6e6e1','stroke-dasharray':'3 4'});
-    draw('text',{x:left-6,y:position+3,fill:'#5b5b62','font-size':10,'text-anchor':'end'},axisNumbers.format(step*tick/100));
+    draw('line',{x1:left,x2:right,y1:position,y2:position,stroke:'#c6f432','stroke-dasharray':'3 4'});
+    draw('text',{x:left-6,y:position+3,fill:'#c6f432','font-size':10,'text-anchor':'end'},axisNumbers.format(step*tick/100));
   }
-  draw('path',{d:'M'+left+' '+top+'V'+bottom+'H'+right,fill:'none',stroke:'#a0a0a8','stroke-width':1.3});
-  draw('text',{x:4,y:13,fill:'#2a2a2e','font-size':10,'font-weight':700},'Montant (€)');
-  draw('text',{x:(left+right)/2,y:211,fill:'#2a2a2e','font-size':11,'font-weight':700,'text-anchor':'middle'},'Clients');
+  draw('path',{d:'M'+left+' '+top+'V'+bottom+'H'+right,fill:'none',stroke:'#c6f432','stroke-width':1.3});
+  draw('text',{x:4,y:13,fill:'#c6f432','font-size':10,'font-weight':700},'Montant (€)');
+  draw('text',{x:(left+right)/2,y:211,fill:'#c6f432','font-size':11,'font-weight':700,'text-anchor':'middle'},'Clients');
 
   entries.forEach(([name,cents],index)=>{
     const x=left+slot*(index+.5);
@@ -381,11 +381,11 @@ function renderCalendarChart(chart,entries){
     const bar=draw('rect',{x:x-barWidth/2,y:topOfBar,width:barWidth,height:Math.max(1,bottom-topOfBar),
       rx:3,fill:colors[index%colors.length],tabindex:0,role:'img','aria-label':exact,'data-client-sale':''});
     draw('title',{},exact,bar);
-    draw('text',{x,y:topOfBar-5,fill:'#1c1c1f','font-size':10,'text-anchor':'middle','pointer-events':'none'},axisNumbers.format(cents/100));
+    draw('text',{x,y:topOfBar-5,fill:'#c6f432','font-size':10,'text-anchor':'middle','pointer-events':'none'},axisNumbers.format(cents/100));
     const letters=Array.from(name);
     const textLength=entries.length===1?27:Math.max(8,Math.floor(slot/5.7));
     const shortName=letters.length>textLength?letters.slice(0,textLength-1).join('')+'…':name;
-    draw('text',{x,y:bottom+17,fill:'#1c1c1f','font-size':10,'text-anchor':'middle'},shortName);
+    draw('text',{x,y:bottom+17,fill:'#c6f432','font-size':10,'text-anchor':'middle'},shortName);
   });
   if(!entries.length){
     const empty=document.createElement('p');
@@ -574,9 +574,9 @@ document.querySelectorAll('.client-feedback[role=status]').forEach(node=>{
 });
 function initializeClients(){
   const states={
-    active:{label:'Actif',color:'#84cc16'},
-    prospect:{label:'Prospect',color:'#0a0a0b'},
-    inactive:{label:'Inactif',color:'#9a9aa2'}
+    active:{label:'Actif',color:'#c6f432'},
+    prospect:{label:'Prospect',color:'#000000'},
+    inactive:{label:'Inactif',color:'transparent'}
   };
   const form=$('#client-form');
   const dialog=$('#client-dialog');
@@ -754,7 +754,7 @@ function initializeClients(){
       line.querySelector('strong').textContent=count.format(total);
       legend.append(line);
     }
-    $('#client-donut').style.setProperty('--segments',stops.length?'conic-gradient('+stops.join(',')+')':'#e6e6e1');
+    $('#client-donut').style.setProperty('--segments',stops.length?'conic-gradient('+stops.join(',')+')':'linear-gradient(#000000,#000000)');
   }
   function matchesSearch(client,query){
     return foldSearch([client.name,client.company,client.email,client.phone,client.category||''].join(' ')).includes(query);
@@ -942,9 +942,9 @@ function initializeClients(){
 }
 function initializeSales(){
   const states={
-    open:{label:'En cours',color:'#0a0a0b'},
-    won:{label:'Gagnée',color:'#84cc16'},
-    lost:{label:'Perdue',color:'#71717a'}
+    open:{label:'En cours',color:'#c6f432'},
+    won:{label:'Gagnée',color:'#c6f432'},
+    lost:{label:'Perdue',color:'#c6f432'}
   };
   const percentage=new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:1});
   const search=$('#sales-search');
